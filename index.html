@@ -424,7 +424,8 @@ function renderStatus(){
   const s = $('status');
   s.classList.toggle('err', !!state.error);
   const at = state.fetchedAt ? (t => `${md(t)} ${t.slice(9,11)}:${t.slice(11,13)}`)(tpe(state.fetchedAt)) : '';
-  if (state.error && !API && !(typeof google !== 'undefined' && google.script)) s.textContent = '這個網址少了金鑰：請用完整連結打開（網址最後有 #k=…）。';
+  if (state.badKey) s.textContent = '金鑰不正確或已失效：請用新的完整連結打開。這台裝置存的班表已清除。';
+  else if (state.error && !API && !(typeof google !== 'undefined' && google.script)) s.textContent = '這個網址少了金鑰：請用完整連結打開（網址最後有 #k=…）。';
   else if (state.error) s.textContent = `抓不到最新班表（${state.error}）。${at ? `目前顯示 ${at} 的資料。` : ''}請再按一次重新抓取。`;
   else if (state.loading) s.textContent = at ? `正在更新…（目前顯示 ${at} 的資料）` : '讀取班表中…';
   else s.textContent = at ? `最後更新：${at}` : '';
@@ -1027,16 +1028,20 @@ function render(anim = true){
   $('view').innerHTML = btn + (shown.length ? `<ol>${shown.map((r, i) => r.it ? rowHtml(r.it, i) : offRowHtml(r.b, i)).join('')}</ol>` : '<p class="empty">這個月的班都結束了</p>');
 }
 
-/* where the roster comes from: inside Apps Script use google.script.run; elsewhere (GitHub Pages) read the
-   deployment key from the link (#k=...) and fetch the web app's ?format=raw output. The key is never in the page source. */
-const BUILD_KEY = '';
+/* where the roster comes from: the Apps Script web app below answers only when the secret key from the
+   link (#k=...) is attached. The key is never in the page source; each device remembers it after the first visit. */
+const API_ID = 'AKfycbxfkAOR_6WOuiCHWIuSCmfn3cz-YTPlZVlKz-K57gHGO8Sp3baMh3FJKLxj_8rpNUPdAw';
+try { localStorage.removeItem('roster.key'); } catch (e) {}
 const KEY = (() => {
   const m = /[#&]k=([\w-]{20,})/.exec(location.hash);
-  if (m) { store.set('roster.key', m[1]); return m[1]; }
-  return BUILD_KEY || store.get('roster.key', '') || '';
+  if (m) { store.set('roster.key2', m[1]); return m[1]; }
+  return store.get('roster.key2', '') || '';
 })();
-const API = KEY ? `https:\/\/script.google.com\/macros\/s\/${KEY}\/exec` : '';
-const ICS_LINK = API ? `${API}?format=ics` : '';
+const API = KEY ? `https:\/\/script.google.com\/macros\/s\/${API_ID}\/exec` : '';
+const ICS_LINK = API ? `${API}?format=ics&key=${KEY}` : '';
+function forgetDevice(){
+  for (const k of ['roster.key2', 'roster.cache3', 'roster.snap', 'roster.fids']) { try { localStorage.removeItem(k); } catch (e) {} }
+}
 function refresh(){
   if (state.loading) return;
   const gas = typeof google !== 'undefined' && google.script && google.script.run;
@@ -1057,9 +1062,19 @@ function refresh(){
     renderStatus(); render(); if (!all.length) renderNow();
   };
   if (gas) { google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getIcs(); return; }
-  fetch(`${API}?format=raw`, {cache: 'no-store'})
+  fetch(`${API}?format=raw&key=${encodeURIComponent(KEY)}`, {cache: 'no-store'})
     .then(r => { if (!r.ok) throw new Error(`班表來源回應 ${r.status}`); return r.text(); })
-    .then(t => { if (/^\s*</.test(t)) throw new Error('班表來源回應異常，請確認連結'); ok(t); })
+    .then(t => {
+      if (t.trim() === 'forbidden') {
+        forgetDevice();
+        all = []; months = []; state.month = null; state.fetchedAt = null; state.badKey = true;
+        renderMonths(); renderStats(); renderMonitor(); renderMap();
+        document.querySelector('.icsbox').hidden = true;
+        throw new Error('金鑰不正確或已失效');
+      }
+      if (/^\s*</.test(t)) throw new Error('班表來源回應異常，請確認連結');
+      ok(t);
+    })
     .catch(fail);
 }
 
