@@ -1051,7 +1051,7 @@ function refresh(){
     state.loading = false;
     try {
       const r = parseIcs(ics), at = Date.now();
-      store.set('roster.cache3', {ev: r.ev, days: r.days, at});
+      store.set('roster.cache3', {ev: r.ev, days: r.days, at, k: KEY});
       setData(r.ev, r.days, at);
       checkChanges();
     } catch (e) { state.error = '資料格式看不懂'; renderStatus(); render(); }
@@ -1139,7 +1139,9 @@ copyBtn.addEventListener('click', async () => {
   copyBtn.textContent = '長按複製';
 });
 
-const cached = store.get('roster.cache3', null);
+if (!KEY && !(typeof google !== 'undefined' && google.script)) forgetDevice();
+const cached0 = KEY ? store.get('roster.cache3', null) : null;
+const cached = cached0 && cached0.k === KEY ? cached0 : null;
 if (cached && Array.isArray(cached.ev)) setData(cached.ev, cached.days, cached.at);
 else { render(); resetCopy(); }
 loadLibs();
