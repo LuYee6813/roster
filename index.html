@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff0f4">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#22131c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141016">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="班表速查">
@@ -37,7 +37,7 @@
 --rest:light-dark(#127a4b,#62d39b);
 --night:light-dark(#2a1d30,#2b2131);
 --roseN:#ff8fb3;
---warn:light-dark(#b3261e,#ff8a80);
+--warn:light-dark(#b3261e,#ff8a80);--past:light-dark(#7a6f80,#8f8494);--amber:light-dark(#8f5300,#f4b552);
 --fig:"Barlow Condensed","Noto Sans TC",sans-serif;
 --pink:var(--rose);--pinksoft:var(--rosesoft);--blush:var(--ground);--chip:var(--bg);--onpink:#ffffff;
 --sea:light-dark(#f4f0f6,#19141c);--landc:light-dark(#e2d9e6,#30273a);--gridline:light-dark(#ebe4ee,#221b26)}
@@ -114,6 +114,22 @@ main{padding:16px 0 48px}
 .wxd .d4{font-size:12px;color:rgba(255,255,255,.7)}
 .wxd .d4.hi{color:#9cc8ff;font-weight:700}
 .now-empty{margin:0;font-size:20px;font-weight:700}
+.now-msg{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.75)}
+.now .retry{margin-top:14px;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#fff;color:var(--night);font-size:15px;font-weight:700}
+.stale{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:-4px -6px 14px;padding:10px 12px;border-radius:14px;background:rgba(255,184,77,.16);color:#ffd28a;font-size:14px;font-weight:700;line-height:1.45}
+.stale .retry{margin:0;min-height:36px;padding:0 14px;font-size:14px}
+.now.is-stale .cd{color:rgba(255,255,255,.45)}
+.now-h{word-break:keep-all;overflow-wrap:anywhere}
+.pt{white-space:nowrap}
+.clock b small{font:700 17px/1 "Noto Sans TC",sans-serif;margin-right:4px;vertical-align:.45em;letter-spacing:0}
+.jn-lb .lt{font-size:11px;color:rgba(255,255,255,.6);margin-top:1px}
+.facts .tz{font-size:13px;font-weight:500;color:rgba(255,255,255,.8);margin-left:3px}
+.facts .tw{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.62)}
+.sk{display:grid;gap:12px;padding:4px 0}
+.sk i{display:block;height:16px;border-radius:8px;background:rgba(255,255,255,.12)}
+.sk i:nth-child(1){height:28px;width:58%}
+.sk i:nth-child(2){height:30px;margin-top:10px}
+.sk i:nth-child(3){width:72%}
 
 /* live board */
 .monitor{margin:28px 0 0}
@@ -122,7 +138,7 @@ main{padding:16px 0 48px}
 .legs{display:grid;border-top:1px solid var(--line)}
 @media(min-width:560px){.legs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
 .leg{padding:14px 0 13px;border-bottom:1px solid var(--line)}
-.leg.past{opacity:.5}
+.leg.past .lg-no,.leg.past .lg-route,.leg.past .lg-time,.leg.past .lg-time b{color:var(--past)}
 .lg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lg-no{font:600 26px/1 var(--fig);letter-spacing:.03em}
 .air{font-size:13px;color:var(--mute)}
@@ -174,7 +190,7 @@ main{padding:16px 0 48px}
 .trips li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);font-size:16px}
 .trips li .num{font-size:19px;font-weight:600}
 .trips li span:last-child{color:var(--mute);font-size:14px}
-.trips li.past{opacity:.45}
+.trips li.past,.trips li.past .num{color:var(--past)}
 
 /* roster */
 .bar{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:12px 0 10px}
@@ -200,6 +216,16 @@ li.row.nx::before{content:'';position:absolute;left:-10px;top:16px;bottom:16px;w
 .c{font-size:18px;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .t{font-size:15px;color:var(--mute);white-space:nowrap;margin-top:4px}
 .t b{color:var(--ink);font:600 19px/1.2 var(--fig);letter-spacing:.02em}
+.t .k,.segs .k{font-size:13px;color:var(--mute);margin-right:3px}
+.tz{font-size:12px;font-weight:500;color:var(--mute);margin-left:2px}
+.tw{font-size:12px;color:var(--mute)}
+.segs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute);line-height:1.5}
+.segs li{padding-left:10px;border-left:2px solid var(--line)}
+.segs b{color:var(--ink);font-weight:700}
+.segs .num{color:var(--ink);font-size:16px;font-weight:600}
+.segs .st{font-size:12px;padding:2px 7px;margin:0 4px}
+.rest{display:inline-block;margin-left:6px;font-size:12px;color:var(--mute)}
+.rest.warn{color:var(--amber);font-weight:700}
 .fl{font:600 16px/1.3 var(--fig);color:var(--mute);margin-top:4px;letter-spacing:.04em}
 .fl .st{font:700 12px/1.2 "Noto Sans TC",sans-serif;letter-spacing:0;padding:2px 7px;margin:0 2px 0 4px;vertical-align:1px}
 .arr{display:inline-block;margin:0 .4em;color:var(--rose);font-weight:700}
@@ -209,11 +235,22 @@ li.row.nx::before{content:'';position:absolute;left:-10px;top:16px;bottom:16px;w
 .tag.live{background:var(--rest);color:light-dark(#fff,#0c1f14)}
 .tag.ok{background:light-dark(#e2f4ea,#15301f);color:var(--rest)}
 .tag.warn{background:light-dark(#fdf0d5,#3d2a0a);color:light-dark(#8f5300,#f4b552)}
-.warnline{font-size:13px;color:light-dark(#8f5300,#f4b552);margin-top:4px;white-space:normal}
-li.past{opacity:.45}
+.warnline{font-size:13px;color:var(--amber);margin-top:4px;white-space:normal}
+li.past .d,li.past .c,li.past .t,li.past .t b,li.past .fl,li.past .segs,li.past .segs b{color:var(--past)}
+li.past .tag{background:var(--ground);color:var(--past)}
+li.past .arr{color:var(--past)}
 li.row.off .c,li.row.off .d{color:var(--rest)}
 li.row.off .t{white-space:normal}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
+.sync-note{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--ground);border-left:4px solid var(--amber);font-size:14px;line-height:1.55}
+.sync-note b{display:block;font-size:15px}
+.help-btn{margin:0 0 8px;min-height:36px;padding:0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.stats-help{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--ground);font-size:13px;line-height:1.65;color:var(--mute)}
+.stats-help b{color:var(--ink)}
+.copy2{display:block;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--rose);color:#fff;font-size:16px;font-weight:700}
+.ptr{position:fixed;left:50%;top:10px;z-index:30;transform:translate(-50%,-70px);padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;transition:transform .15s;pointer-events:none}
+.ptr.on{transform:translate(-50%,0)}
+.lb.est{fill:var(--mute);font-weight:500}
 .pastbtn{width:100%;min-height:44px;margin:4px 0 2px;border:0;border-radius:12px;background:var(--ground);color:var(--mute);font-size:14px;font-weight:700}
 .wx{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;white-space:normal}
 .wx .wxk2{flex-basis:100%;font-size:12px;font-weight:700;color:var(--mute)}
@@ -232,7 +269,8 @@ li.row.off .t{white-space:normal}
 .day[aria-pressed=true]{background:var(--ground)}
 .dn{font:600 17px/1 var(--fig);width:26px;height:26px;display:grid;place-items:center;border-radius:13px;margin:0 0 2px 3px}
 .day.today .dn{background:var(--rose);color:#fff}
-.day.past .dn,.day.past .ev{opacity:.45}
+.day.past .dn{color:var(--past)}
+.day.past .ev{background:var(--ground);color:var(--past);box-shadow:none}
 .ev{display:block;min-height:35px;font-size:12px;line-height:1.2;font-weight:700;padding:3px 4px;margin:0 3px;border-radius:6px;background:var(--rose);color:#fff;overflow-wrap:anywhere}
 .ev small{display:block;font:600 14px/1.1 var(--fig);opacity:.95}
 .ev.r-start{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
@@ -253,6 +291,7 @@ pre{margin:8px 0 0;padding:18px;border-radius:16px;background:var(--ground);font
 .icsbox{margin-top:20px;padding:14px 16px;border-radius:16px;background:var(--ground);font-size:14px;line-height:1.6}
 .icsbox p{margin:2px 0 0;color:var(--mute)}
 .ics-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.icsbox .warnnote{margin-top:6px;font-size:13px}
 .icsbox code{display:block;margin-top:8px;font-size:12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .foot{margin-top:10px;font-size:13px;color:var(--mute);line-height:1.7}
 .foot summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
@@ -320,10 +359,12 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
       <div class="map-head"><h2 id="mapTitle">航線地圖</h2><span class="map-sub" id="mapSub"></span></div>
       <div class="map" id="map"><p class="map-msg">地圖載入中…</p></div>
       <div class="map-foot"><span><span class="lgd"><i></i>這個月的航線</span><span class="lgd"><i class="f"></i>目前或下一趟</span></span><span class="map-note" id="mapNote"></span></div>
+      <p class="map-sub">飛機圖示是依表訂起降時間推算的位置，不是即時雷達。</p>
       <ol class="trips" id="mapTrips" aria-label="這個月的飛行"></ol>
     </section>
   </div>
   <div class="col-right">
+  <div class="sync-note" id="syncNote" hidden></div>
   <div class="bar">
     <h2 class="title" id="title">班表</h2>
     <div class="bar-r">
@@ -336,8 +377,10 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
     </div>
   </div>
   <div class="stats" id="stats"></div>
+  <button class="help-btn" id="statsHelpBtn" aria-expanded="false" aria-controls="statsHelp">這些數字怎麼算</button>
+  <p class="stats-help" id="statsHelp" hidden><b>航段</b>：起飛到落地算一段。<b>表訂飛時</b>：班表上每段起飛到落地的時間加總。<b>執勤時數</b>：每次報到到簽退的時間加總。<b>外站過夜</b>：在國外過夜的晚數。<b>休假</b>：休假、排休、年假等天數。</p>
   <div id="view"><p class="empty">讀取班表中…</p></div>
-  <div class="icsbox"><div class="ics-row"><div><b>訂閱到手機日曆</b><p>貼到 iPhone 行事曆「加入訂閱的行事曆」或 Google 日曆「透過網址新增」，班表會自動同步（含航班號和休假）。</p></div><button class="pill" id="icsCopy">複製訂閱網址</button></div><code id="icsUrl" hidden></code></div>
+  <div class="icsbox"><div class="ics-row"><div><b>訂閱到手機日曆</b><p>貼到 iPhone 行事曆「加入訂閱的行事曆」或 Google 日曆「透過網址新增」，班表會自動同步（含航班號和休假）。手機日曆會用你所在地的時間顯示。</p><p class="warnnote">拿到這個網址的人都看得到班表，請只給信任的人。Google 日曆可能要等最多一天才更新。</p></div><button class="pill" id="icsCopy">複製訂閱網址</button></div><code id="icsUrl" hidden></code></div>
   <details class="foot"><summary>資料來源與說明</summary>
     <p>時間都是台灣時間；每段勤務的時間是報到 → 下班。</p>
     <p>班表：iCloud「工作」日曆，每次打開或按「重新抓取」時讀取。</p>
@@ -352,6 +395,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
   <button data-tab="roster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17.2h6"/></svg>班表</button>
   <button data-tab="map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg>地圖</button>
 </nav>
+<div class="ptr" id="ptr" aria-hidden="true">放開就重新抓取</div>
 <script>
 {
 /* ICS text -> {ev: [[startTPE, endTPE, summary, legs], ...], days: [[yyyymmdd, code], ...]} (AIMS eCrew only) */
@@ -510,6 +554,42 @@ function timeHtml(it){
 }
 
 const WD = ['日','一','二','三','四','五','六'];
+
+/* airport time zones: any time that happens abroad is shown in local time first, Taiwan time in brackets */
+const TZ = {HKG:'Asia/Hong_Kong',MFM:'Asia/Macau',SGN:'Asia/Ho_Chi_Minh',HAN:'Asia/Ho_Chi_Minh',DAD:'Asia/Ho_Chi_Minh',PNH:'Asia/Phnom_Penh',
+  HND:'Asia/Tokyo',NRT:'Asia/Tokyo',KIX:'Asia/Tokyo',NGO:'Asia/Tokyo',FUK:'Asia/Tokyo',KMJ:'Asia/Tokyo',KOJ:'Asia/Tokyo',OKA:'Asia/Tokyo',ISG:'Asia/Tokyo',HIJ:'Asia/Tokyo',OKJ:'Asia/Tokyo',TAK:'Asia/Tokyo',MYJ:'Asia/Tokyo',UKB:'Asia/Tokyo',KKJ:'Asia/Tokyo',TOY:'Asia/Tokyo',KMQ:'Asia/Tokyo',SDJ:'Asia/Tokyo',CTS:'Asia/Tokyo',HKD:'Asia/Tokyo',
+  ICN:'Asia/Seoul',GMP:'Asia/Seoul',PUS:'Asia/Seoul',CJU:'Asia/Seoul',
+  PEK:'Asia/Shanghai',PKX:'Asia/Shanghai',PVG:'Asia/Shanghai',SHA:'Asia/Shanghai',CAN:'Asia/Shanghai',SZX:'Asia/Shanghai',XMN:'Asia/Shanghai',CTU:'Asia/Shanghai',TFU:'Asia/Shanghai',CKG:'Asia/Shanghai',HGH:'Asia/Shanghai',NKG:'Asia/Shanghai',WUH:'Asia/Shanghai',XIY:'Asia/Shanghai',
+  SIN:'Asia/Singapore',KUL:'Asia/Kuala_Lumpur',PEN:'Asia/Kuala_Lumpur',BKK:'Asia/Bangkok',CNX:'Asia/Bangkok',HKT:'Asia/Bangkok',MNL:'Asia/Manila',CEB:'Asia/Manila',CRK:'Asia/Manila',
+  CGK:'Asia/Jakarta',DPS:'Asia/Makassar',SUB:'Asia/Jakarta',RGN:'Asia/Yangon',DEL:'Asia/Kolkata',GUM:'Pacific/Guam',ROR:'Pacific/Palau',SPN:'Pacific/Saipan',
+  SYD:'Australia/Sydney',MEL:'Australia/Melbourne',BNE:'Australia/Brisbane',PER:'Australia/Perth',AKL:'Pacific/Auckland',
+  LAX:'America/Los_Angeles',ONT:'America/Los_Angeles',SFO:'America/Los_Angeles',SEA:'America/Los_Angeles',JFK:'America/New_York',PHX:'America/Phoenix',HNL:'Pacific/Honolulu',
+  YVR:'America/Vancouver',YYZ:'America/Toronto',ORD:'America/Chicago',IAH:'America/Chicago',DFW:'America/Chicago',ANC:'America/Anchorage',
+  FRA:'Europe/Berlin',VIE:'Europe/Vienna',PRG:'Europe/Prague',AMS:'Europe/Amsterdam',LHR:'Europe/London',FCO:'Europe/Rome',MXP:'Europe/Rome',MUC:'Europe/Berlin',ZRH:'Europe/Zurich',CDG:'Europe/Paris',
+  KHH:'Asia/Taipei',RMQ:'Asia/Taipei',TPE:'Asia/Taipei',TSA:'Asia/Taipei'};
+const zfmt = {};
+function zoneAt(ms, tz){
+  const f = zfmt[tz] || (zfmt[tz] = new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}));
+  const p = Object.fromEntries(f.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+  return {md: `${+p.month}/${+p.day}`, hm: `${p.hour}:${p.minute}`, wall: Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute)};
+}
+const isAbroad = c => !!c && !!TZ[c] && TZ[c] !== 'Asia/Taipei';
+const offsetH = c => Math.round((zoneAt(Date.now(), TZ[c]).wall - (Date.now() + 288e5)) / 36e5 * 2) / 2;
+const diffTxt = c => { const h = offsetH(c); return h === 0 ? '跟台灣同時間' : `比台灣${h > 0 ? '快' : '慢'} ${Math.abs(h)} 小時`; };
+/* t is a Taiwan-time stamp (YYYYMMDDTHHMM) at airport c */
+function atPort(t, c, withDate = true){
+  if (!t) return '';
+  if (!isAbroad(c)) return `<span class="num">${esc(withDate ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>`;
+  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t);
+  return `<span class="num">${esc(withDate || dayDiff ? z.md + ' ' : '')}${esc(z.hm)}</span><span class="tz">${esc(cityShort(c))}</span>`
+    + `<span class="tw">（台灣 <span class="num">${esc(dayDiff ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>）</span>`;
+}
+const fmtH = h => `${Math.round(h * 10) / 10} 小時`;
+/* the separate duties (report to sign-off) that make up one roster item */
+function dutiesOf(it){
+  const a = it.s || it.e, b = it.e || it.s;
+  return rawEv.filter(([s]) => s >= a && s <= b).map(([s, e, n, legs]) => ({s, e, n, legs: legs || []}));
+}
 const cityShort = c => { const n = city(c), m = /（(.+)）/.exec(n); return m ? m[1] : n; };
 const short = it => it.kind === 'train' ? '訓練' : it.kind === 'standby' ? '待命' : it.codes.map(cityShort).join('、');
 const dayMs = k => Date.UTC(+k.slice(0,4), +k.slice(4,6) - 1, +k.slice(6,8));
@@ -553,7 +633,7 @@ const usedToday = () => fidsUse && fidsUse.day === utcDay() ? fidsUse.n : 0;
 const countUse = () => { fidsUse = {day: utcDay(), n: usedToday() + 1}; store.set('roster.fidsUse', fidsUse); };
 if (!fids || typeof fids.map !== 'object') fids = null;
 else { if (!fids.g) fids.g = {}; const cut = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10); for (const k of Object.keys(fids.map)) if (k.slice(-10) < cut) delete fids.map[k]; }
-if (fidsPauseUntil > Date.now()) fidsErr = '今天的免費查詢次數已用完，早上 8:00 恢復';
+if (fidsPauseUntil > Date.now()) fidsErr = '今天的即時狀態查詢已用完，早上 8:00 恢復';
 const fidsOf = l => { const k = legKey(l); return k && fids ? fids.map[k] || null : null; };
 const ST = {'準時': ['ok', '準時'], '延遲': ['warn', '延誤'], '延誤': ['warn', '延誤'], '時間更改': ['warn', '時間更改'], '取消': ['bad', '取消'], '出發': ['go', '已起飛'], '已到': ['done', '已抵達'], '抵達': ['done', '已抵達']};
 const stOf = r => ST[r.st] || ['warn', r.st || '更新中'];
@@ -621,10 +701,12 @@ function legCard(l){
     if (r.ac && r.ac !== '-') extra.push(r.ac);
   } else {
     const w = hotWin(l), t = Date.now(), seen = fids && fids.g && fids.g[grpOf(l)];
-    const why = !side ? '沒有台灣機場資料' : t < w[0] ? `${md(tpe(w[0]))} ${clock(w[0])} 起追蹤` : t > w[1] ? '已過表訂時間' : fidsErr ? '暫時讀不到' : seen ? '看板上沒有這班' : '等待查詢';
+    const why = !side ? '外站機場沒有即時資料' : t < w[0] ? `${md(tpe(w[0]))} ${clock(w[0])} 開始更新` : t > w[1] ? '已過表訂時間' : fidsErr ? '即時狀態暫停' : seen ? '機場看板還沒列出這班' : '即將更新';
     badge = `<span class="st st-none">${why}</span>`;
     time = `${verb} 表訂 <b class="num">${esc(md(when))} ${esc(hhmm(when))}</b>`;
   }
+  if (side === 'A' && isAbroad(l.from)) time = `起飛 表訂 ${atPort(l.dep, l.from)}<br>` + time;
+  if (side === 'D' && isAbroad(l.to)) time += `<br>落地 表訂 ${atPort(l.arr, l.to)}`;
   const past = !r && when < now;
   return `<div class="leg${past ? ' past' : ''}"><div class="lg-top"><span class="lg-no num">${esc(fno(l))}</span><span class="air">${esc(AIRLINE[l.al] || l.al)}</span>${badge}</div>`
     + `<div class="lg-route">${esc(apName(l.from))} → ${esc(apName(l.to))}</div><div class="lg-time">${time}</div>`
@@ -640,11 +722,10 @@ function renderMonitor(){
   if (!it) { box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
   const hot = it.flights.some(l => isHot(l));
-  const use = `這台裝置今天查了 ${usedToday()} 次（免費額度：每個網路每天 ${FIDS_DAY} 次）`;
-  const when = fids && fids.at ? `動態更新 ${md(tpe(fids.at))} ${clock(fids.at)}。` : '';
-  const upd = fidsErr ? `<span class="err">${esc(fidsErr)}</span><br>${when}${use}`
-    : hot ? `${when}追蹤中：越接近起降查得越密（最快 20 分鐘一次）。${use}`
-    : `${when}起飛前 3 小時、降落前 6 小時才開始查機場看板，省下每天 ${FIDS_DAY} 次的免費額度。${use}`;
+  const when = fids && fids.at ? `機場看板 ${md(tpe(fids.at))} ${clock(fids.at)} 更新。` : '';
+  const upd = fidsErr ? `<span class="err">${esc(fidsErr)}</span><br>航班時間先顯示表訂時間。`
+    : hot ? `${when}越接近起降更新越頻繁，最快 20 分鐘一次。`
+    : `${when}即時狀態從起飛前 3 小時、降落前 6 小時開始更新；在那之前顯示表訂時間。`;
   box.innerHTML = `<div class="mon-head"><h2>航班動態</h2>${dutyTag(it)}</div><p class="mon-sub">${esc(mdw(it.s || it.e))}${esc(label(it))}</p>`
     + `<div class="legs">${it.flights.map(legCard).join('')}</div><p class="mon-upd">${upd}</p>`;
 }
@@ -663,7 +744,7 @@ async function refreshStatus(force = false){
       if (res.status === 429) {
         fidsPauseUntil = nextReset(); store.set('roster.fidsPause', fidsPauseUntil);
         fidsUse = {day: utcDay(), n: FIDS_DAY}; store.set('roster.fidsUse', fidsUse);
-        throw new Error('今天的免費查詢次數已用完（每個網路每天 20 次），早上 8:00 恢復');
+        throw new Error('今天的即時狀態查詢已用完，早上 8:00 恢復');
       }
       countUse();
       if (res.status === 403) { fidsPauseUntil = Date.now() + 30 * 60e3; store.set('roster.fidsPause', fidsPauseUntil); throw new Error('機場資料暫時拒絕查詢，30 分鐘後再試'); }
@@ -800,7 +881,7 @@ function renderMap(){
     const ip = d3.geoInterpolate(AP[air.l.from], AP[air.l.to]);
     const a = proj(ip(air.f)), b = proj(ip(Math.min(1, air.f + 0.01)));
     const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
-    plane = `<g class="plane" transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(ang)}) translate(-12 -12)"><path d="${PLANE}"/></g>`;
+    plane = `<g class="plane" transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(ang)}) translate(-12 -12)"><path d="${PLANE}"/></g><text class="lb est" x="${f1(a[0] + 16)}" y="${f1(a[1] + 22)}" font-size="12">推算位置</text>`;
   }
   const rts = [...routes.values()].sort((a, b) => a.f - b.f).map(r => `<path class="rt${r.f ? ' f' : ''}" d="${r.d}"/>`).join('');
   const aria = month ? `${mLabel(month)}航線：${[...dests.keys()].map(cityShort).join('、') || '沒有飛行'}` : '航線地圖';
@@ -858,18 +939,21 @@ function renderStats(){
 
 /* ---------- rest check (CAA basic thresholds, reference only) ---------- */
 let restWarn = new Map();
+let restInfo = new Map();
 function computeRest(){
-  restWarn = new Map();
+  restWarn = new Map(); restInfo = new Map();
   const ev = rawEv.map(([s, e, n]) => ({s, e, n})).sort((a, b) => a.s < b.s ? -1 : 1);
   for (let i = 1; i < ev.length; i++) {
     const cur = ev[i], prev = ev[i - 1];
-    if (!/^\S+\s+[A-Z]{3}(?:-[A-Z]{3})+$/.test(cur.n)) continue;
     const len = (tpeMs(prev.e) - tpeMs(prev.s)) / 36e5, rest = (tpeMs(cur.s) - tpeMs(prev.e)) / 36e5;
     if (rest < 0 || len <= 0) continue;
+    const flying = /^\S+\s+[A-Z]{3}(?:-[A-Z]{3})+$/.test(cur.n);
     const need = Math.max(10, len <= 8 ? 9 : len <= 12 ? 12 : len <= 16 ? 20 : 24);
-    if (rest + 1e-9 < need) {
+    const short = flying && rest + 1e-9 < need;
+    restInfo.set(cur.s, {rest, need, len, short});
+    if (short) {
       const it = all.find(x => x.s && x.s <= cur.s && (x.e || x.s) >= cur.s);
-      if (it) restWarn.set(it, `報到前只休息 ${Math.round(rest * 10) / 10} 小時；前一段勤務 ${Math.round(len * 10) / 10} 小時，依規定至少要休息 ${need} 小時（僅供參考）`);
+      if (it) restWarn.set(it, `報到前休息 ${fmtH(rest)}，低於估算門檻 ${need} 小時（依前一段勤務 ${fmtH(len)} 推算，只是提醒，不是正式判定）`);
     }
   }
 }
@@ -947,54 +1031,87 @@ function journeyHtml(legs){
   const dots = stops.map((c, i) => `<i class="jn-stop${started && i / (n - 1) <= p + 1e-6 ? ' done' : ''}" style="left:${at(i)}"></i>`).join('');
   const labels = stops.map((c, i) => {
     const t = stopTime(i), side = i === 0 ? 'l' : i === n - 1 ? 'r' : 'm';
-    return `<div class="jn-lb ${side}" style="left:${at(i)}"><b>${esc(c)}</b><span>${esc(cityShort(c))}</span><span class="num">${esc(md(t))} ${esc(hhmm(t))}</span></div>`;
+    const loc = isAbroad(c) ? zoneAt(tpeMs(t), TZ[c]) : null;
+    return `<div class="jn-lb ${side}" style="left:${at(i)}"><b>${esc(c)}</b><span>${esc(cityShort(c))}</span><span class="num">${esc(loc ? loc.md + ' ' + loc.hm : md(t) + ' ' + hhmm(t))}</span>${loc ? '<span class="lt">當地時間</span>' : ''}</div>`;
   }).join('');
   return `<div class="journey" style="--p:${p.toFixed(4)}" role="img" aria-label="${esc(stops.map(cityShort).join(' → '))}"><div class="jn-track">${started ? '<i class="jn-done"></i>' : ''}${dots}<span class="jn-mark">${PLANE_ICON}</span></div>${labels}</div>`;
 }
-const fact = (k, v) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`;
+const fact = (k, v, cd) => `<div><dt>${esc(k)}</dt><dd${cd ? ' class="cd"' : ''}>${v}</dd></div>`;
 const numTxt = t => `<span class="num">${esc(t)}</span>`;
+const factAt = (t, c, withDate = true) => {
+  if (!isAbroad(c)) return numTxt(`${withDate ? md(t) + ' ' : ''}${hhmm(t)}`);
+  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t);
+  return `${numTxt(`${withDate || dayDiff ? z.md + ' ' : ''}${z.hm}`)}<span class="tz">${esc(cityShort(c))}</span><span class="tw">台灣 ${esc((dayDiff ? md(t) + ' ' : '') + hhmm(t))}</span>`;
+};
+const clockHtml = (verb, big, small) => `<div class="clock"><b><small>${esc(verb)}</small>${esc(big)}</b><span>${small}</span></div>`;
+let slowTimer = null;
 function renderNow(){
   const box = $('now');
-  if (!all.length) { box.hidden = false; box.classList.remove('intro'); box.innerHTML = `<p class="now-empty">${state.loading ? '讀取班表中…' : '目前沒有班表資料'}</p>`; return; }
+  box.classList.remove('is-stale');
+  if (!all.length) {
+    box.hidden = false; box.classList.remove('intro');
+    const retry = '<button class="retry" data-retry>重新抓取</button>';
+    if (state.badKey) box.innerHTML = '<p class="now-empty">連結的金鑰不對或已失效</p><p class="now-msg">請向給你連結的人要新的完整連結。</p>';
+    else if (!API && !(typeof google !== 'undefined' && google.script)) box.innerHTML = '<p class="now-empty">這個網址少了金鑰</p><p class="now-msg">請用完整的專屬連結打開，網址最後會有 #k=…</p>';
+    else if (state.loading) box.innerHTML = `<div class="sk" aria-hidden="true"><i></i><i></i><i></i></div><p class="now-msg">${state.slow ? '第一次連線比較慢，請稍等…' : '讀取班表中…'}</p>`;
+    else if (state.error) box.innerHTML = `<p class="now-empty">班表還沒載入</p><p class="now-msg">${esc(/連線/.test(state.error) ? '連不上網路。等網路恢復後再試一次。' : '班表來源暫時沒有回應。過一下再試一次。')}</p>${retry}`;
+    else box.innerHTML = '<p class="now-empty">目前沒有班表資料</p><p class="now-msg">行事曆裡還沒有任何勤務。</p>';
+    return;
+  }
   const nowS = nowTPE(), nowMs = Date.now(), today = nowS.slice(0,8);
   const air = airborne();
   const active = all.find(x => x.s && x.s <= nowS && (x.e || x.s) >= nowS);
-  let head = '在台灣', sub = '', clockB = '', clockS = '', trip = null, wc = null, wItem = null;
+  let head = '在台灣', sub = '', clk = '', trip = null, wc = null, wItem = null;
   const facts = [];
   if (air) {
     const r = fidsOf(air.l), side = legSide(air.l);
-    let arr = tpeMs(air.l.arr);
-    if (r && side === 'A' && (r.act || r.est)) arr = tdxMs(r.act || r.est);
-    head = BASE.has(air.l.to) ? '飛回台灣途中' : `飛往${cityShort(air.l.to)}途中`;
-    sub = `${fno(air.l)}　${apName(air.l.from)} → ${apName(air.l.to)}`;
-    clockB = clock(arr); clockS = `抵達${cityShort(air.l.to)}<br>台灣時間`;
-    facts.push(fact('航班', numTxt(fno(air.l))), fact('還要飛', esc(durText(arr - nowMs))));
+    let arr = tpeMs(air.l.arr), src = '表訂';
+    if (r && side === 'A' && (r.act || r.est)) { arr = tdxMs(r.act || r.est); src = r.act ? '實際' : '機場看板預估'; }
+    const to = air.l.to, arrS = tpe(arr);
+    head = BASE.has(to) ? '飛回台灣途中' : `飛往${cityShort(to)}途中`;
+    sub = `${fno(air.l)}　${apName(air.l.from)} → ${apName(to)}`;
+    if (isAbroad(to)) { const z = zoneAt(arr, TZ[to]); clk = clockHtml('落地', z.hm, `${esc(cityShort(to))}時間，${src}<br>台灣 ${esc(hhmm(arrS))}`); }
+    else clk = clockHtml('落地', hhmm(arrS), `${esc(cityShort(to))}，${src}`);
+    facts.push(fact('航班', numTxt(fno(air.l))), fact('還要飛', esc(durText(arr - nowMs)), true));
+    if (active && active.e && BASE.has(to) && !active.flights.some(l => tpeMs(l.dep) > nowMs)) facts.push(fact('簽退', factAt(active.e, 'TPE', false)));
     trip = active && active.flights && active.flights.length ? active.flights : [air.l];
-    if (!BASE.has(air.l.to)) { wc = air.l.to; wItem = active; }
+    if (!BASE.has(to)) { wc = to; wItem = active; }
   } else if (active && active.layover) {
     const done = active.flights.filter(l => tpeMs(l.arr) <= nowMs), at = done.length ? done[done.length - 1].to : active.codes[0];
-    const next = active.flights.find(l => tpeMs(l.dep) > nowMs);
-    if (!BASE.has(at)) {
+    const nextDuty = dutiesOf(active).find(d => tpeMs(d.s) > nowMs);
+    const next = active.flights.find(l => tpeMs(l.dep) > nowMs), last = active.flights[active.flights.length - 1];
+    if (isAbroad(at)) {
       head = `在${cityShort(at)}過夜`; wc = at; wItem = active;
-      if (wx[at]) { clockB = localClock(at); clockS = `${cityShort(at)}時間<br>${diffText(at)}`; }
+      clk = clockHtml('當地', zoneAt(nowMs, TZ[at]).hm, `${esc(cityShort(at))}時間<br>${esc(diffTxt(at))}`);
     }
-    if (next) facts.push(fact('回程（台灣時間）', `${numTxt(fno(next))} ${numTxt(md(next.dep) + ' ' + hhmm(next.dep))}`), fact('起飛倒數', esc(durText(tpeMs(next.dep) - nowMs))));
-    if (active.e) facts.push(fact('到家', `${esc(mdw(active.e))}${numTxt(hhmm(active.e))}`));
+    if (nextDuty) {
+      const from = nextDuty.legs[0] ? nextDuty.legs[0].from : at;
+      facts.push(fact(`${nextDuty.legs.map(fno).join('/') || '下一段'} 報到`, factAt(nextDuty.s, from)), fact('報到倒數', esc(durText(tpeMs(nextDuty.s) - nowMs)), true));
+    }
+    if (next) facts.push(fact(`${fno(next)} 起飛`, factAt(next.dep, next.from)));
+    if (last && !isAbroad(last.to)) facts.push(fact(`落地${cityShort(last.to)}（表訂）`, factAt(last.arr, last.to)));
+    if (active.e) facts.push(fact('簽退', factAt(active.e, last ? last.to : 'TPE')));
     trip = active.flights;
   } else if (active) {
     head = `執勤中：${label(active)}`;
-    if (active.e) { clockB = hhmm(active.e); clockS = '下班<br>台灣時間'; facts.push(fact('下班倒數', esc(durText(tpeMs(active.e) - nowMs)))); }
-    if (active.kind === 'flight') { trip = active.flights; wc = active.codes.find(c => AP[c]) || null; wItem = active; }
+    if (active.e) { clk = clockHtml('簽退', hhmm(active.e), '台灣時間'); facts.push(fact('簽退倒數', esc(durText(tpeMs(active.e) - nowMs)), true)); }
+    if (active.kind === 'flight') {
+      trip = active.flights; wc = active.codes.find(c => AP[c]) || null; wItem = active;
+      const last = active.flights[active.flights.length - 1];
+      if (last) facts.push(fact(`落地${cityShort(last.to)}（表訂）`, factAt(last.arr, last.to, false)));
+    }
   } else {
     const blocks = offBlocksAll(), cb = blocks.find(b => b.s <= today && b.e >= today);
     head = cb ? `在台灣，今天${offName(today)}` : '在台灣';
     if (cb && cb.e > today) sub = `休到 ${mdw(cb.e)}`;
     const nx = all.find(x => x.s && x.s > nowS);
     if (nx) {
-      clockB = md(nx.s); clockS = `下一班<br>${hhmm(nx.s)} 報到`;
-      facts.push(fact('下一個勤務', esc(label(nx))), fact('距離報到', esc(durText(tpeMs(nx.s) - nowMs))));
+      clk = clockHtml('下一班', md(nx.s), `${esc(hhmm(nx.s))} 報到，台灣時間`);
+      facts.push(fact('下一個勤務', esc(label(nx))), fact('距離報到', esc(durText(tpeMs(nx.s) - nowMs)), true));
+      const r0 = restInfo.get(nx.s);
+      if (r0) facts.push(fact('報到前休息', `${esc(fmtH(r0.rest))}${r0.short ? '<span class="tw">可能偏短（估算）</span>' : ''}`));
       if (nx.kind === 'flight') { trip = nx.flights; wc = nx.codes.find(c => AP[c]) || null; wItem = nx; }
-    }
+    } else facts.push(fact('下一個勤務', '班表裡還沒有'));
     const nb = blocks.find(b => b.s > today && (!cb || b.s > cb.e));
     if (nb) facts.push(fact('下次休假', `${esc(mdw(nb.s))}起 ${numTxt(String(nb.n))} 天`));
   }
@@ -1004,11 +1121,16 @@ function renderNow(){
     const cells = ds.map(d => { const w = wx[wc].d[d]; return w ? `<div class="wxd">${wxImg(w[0])}<div><div class="d1"><span class="num">${esc(md2(d))}</span> ${esc(WMO[w[0]] || '—')}</div><div class="d3">${Math.round(w[1])}°<small> / ${Math.round(w[2])}°</small></div><div class="d4${w[3] >= 30 ? ' hi' : ''}">降雨 ${w[3]}%</div></div></div>` : ''; }).join('');
     if (cells) wxHtml = `<p class="wxk">${esc(cityShort(wc))}天氣，當地日期</p><div class="wxs">${cells}</div>`;
   }
+  /* stale data: say so on the panel itself, not only in the small status line */
+  const age = state.fetchedAt ? nowMs - state.fetchedAt : 0, stale = state.fetchedAt && (age > 12 * 36e5 || (state.error && age > 36e5));
+  const at = state.fetchedAt ? `${md(tpe(state.fetchedAt))} ${clock(state.fetchedAt)}` : '';
+  const staleHtml = stale ? `<div class="stale"><span>${age > 3 * 864e5 ? `這是 ${Math.floor(age / 864e5)} 天前（${esc(at)}）的資料，班表可能已經變更。` : `資料停在 ${esc(at)}，可能不是最新。`}</span><button class="retry" data-retry>重新抓取</button></div>` : '';
+  box.classList.toggle('is-stale', !!stale);
   const jn = journeyHtml(trip);
   box.hidden = false;
   box.classList.toggle('intro', heroIntro && !!jn);
   if (jn) heroIntro = false;
-  box.innerHTML = `<div class="now-top"><div><h2 class="now-h">${esc(head)}</h2>${sub ? `<p class="now-sub">${esc(sub)}</p>` : ''}</div>${clockB ? `<div class="clock"><b>${esc(clockB)}</b><span>${clockS}</span></div>` : ''}</div>${jn}${facts.length ? `<dl class="facts">${facts.join('')}</dl>` : ''}${wxHtml}`;
+  box.innerHTML = `${staleHtml}<div class="now-top"><div><h2 class="now-h">${esc(head)}</h2>${sub ? `<p class="now-sub">${esc(sub)}</p>` : ''}</div>${clk}</div>${jn}${facts.length ? `<dl class="facts">${facts.join('')}</dl>` : ''}${wxHtml}`;
 }
 
 /* ---------- roster change notice (vs. last visit, this device) ---------- */
@@ -1028,15 +1150,40 @@ function checkChanges(){
   $('ackChanges').addEventListener('click', () => { store.set('roster.snap', cur); box.hidden = true; });
 }
 
-function rowHtml(it, i){
+function spanLine(it){
+  const ds = dutiesOf(it), first = ds[0], last = ds[ds.length - 1];
+  const from = first && first.legs[0] ? first.legs[0].from : 'TPE', to = last && last.legs.length ? last.legs[last.legs.length - 1].to : 'TPE';
+  const sameDay = it.s && it.e && it.s.slice(0,8) === it.e.slice(0,8);
+  if (it.kind === 'standby') return `<span class="k">待命</span>${atPort(it.s, 'TPE', false)}${ARR}${atPort(it.e, 'TPE', false)}`;
+  if (it.kind === 'train') return `${atPort(it.s, 'TPE', false)}${ARR}${atPort(it.e, 'TPE', false)}`;
+  if (!it.s) return `<span class="k">簽退</span>${atPort(it.e, to)}（去程不在這份班表）`;
+  if (!it.e) return `<span class="k">報到</span>${atPort(it.s, from)}（回程不在這份班表）`;
+  return `<span class="k">報到</span>${atPort(it.s, from, !sameDay)}${ARR}<span class="k">簽退</span>${atPort(it.e, to, !sameDay)}`;
+}
+function segLine(d, i, n){
+  const L = d.legs, a = L[0], z = L[L.length - 1];
+  const name = i === 0 ? '去程' : i === n - 1 ? '回程' : '續程';
+  const r = restInfo.get(d.s);
+  const rest = i > 0 && r ? `<span class="rest${r.short ? ' warn' : ''}">外站休息 ${fmtH(r.rest)}${r.short ? '，可能偏短' : ''}</span>` : '';
+  return `<li><b>${name}</b> <span class="num">${esc(L.map(fno).join('/'))}</span>${L.map(pill).join('')}`
+    + ` <span class="pt"><span class="k">報到</span>${atPort(d.s, a ? a.from : 'TPE', i > 0)}</span>`
+    + (z ? `　<span class="pt"><span class="k">落地${isAbroad(z.to) ? '' : esc(cityShort(z.to))}</span>${atPort(z.arr, z.to, z.arr.slice(0,8) !== d.s.slice(0,8))}</span>` : '') + rest + '</li>';
+}
+function rowHtml(it){
   const past = (it.e || it.s) < nowTPE();
+  const ds = it.kind === 'flight' ? dutiesOf(it) : [];
+  const multi = ds.length > 1;
+  const r0 = it.s ? restInfo.get(it.s) : null;
   const tags = [
     it === nextIt ? dutyTag(it) : '',
     it.kind === 'train' ? '<span class="tag grey">不用飛</span>' : '',
     it.layover ? '<span class="tag">外站過夜</span>' : '',
-    restWarn.has(it) ? '<span class="tag warn">休息不足</span>' : ''
+    restWarn.has(it) ? '<span class="tag warn">休息可能偏短</span>' : ''
   ].join('');
-  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}</div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${timeHtml(it)}</div>${it.flights && it.flights.length ? `<div class="fl num">${it.flights.map(l => esc(fno(l)) + pill(l)).join(' → ')}</div>` : ''}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
+  const restNote = r0 && !r0.short && r0.rest < 36 && it.kind !== 'train' ? `<span class="rest">報到前休息 ${fmtH(r0.rest)}</span>` : '';
+  const segs = multi ? `<ul class="segs">${ds.map((d, i) => segLine(d, i, ds.length)).join('')}</ul>` : '';
+  const fl = !multi && it.flights && it.flights.length ? `<div class="fl num">${it.flights.map(l => esc(fno(l)) + pill(l)).join(' → ')}${it.flights.length ? `<span class="rest">落地 ${atPort(it.flights[it.flights.length - 1].arr, it.flights[it.flights.length - 1].to, false)}</span>` : ''}</div>` : '';
+  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}</div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
 }
 
 function offRowHtml(b, i){
@@ -1063,7 +1210,7 @@ function dayMap(){
 function chipHtml({it, role}){
   let txt = '', sub = '';
   if (role === 'single' || role === 'start') { txt = short(it); sub = it.s ? hhmm(it.s) : ''; }
-  else if (role === 'end') { txt = '回'; sub = hhmm(it.e); }
+  else if (role === 'end') { const L = it.flights && it.flights[it.flights.length - 1]; txt = L && L.to && !isAbroad(L.to) ? '落地' : '簽退'; sub = L && txt === '落地' ? hhmm(L.arr) : hhmm(it.e); }
   return `<span class="ev k-${it.kind} r-${role}">${txt ? esc(txt) : '&nbsp;'}${sub ? `<small class="num">${esc(sub)}</small>` : ''}</span>`;
 }
 
@@ -1101,16 +1248,26 @@ function calHtml(){
 
 function setView(v){ state.view = v; store.set('roster.view', v); render(); }
 
+function renderSyncNote(){
+  const box = $('syncNote'), today = nowTPE().slice(0,8);
+  if (!all.length || +today.slice(6,8) < 15) { box.hidden = true; return; }
+  const y = +today.slice(0,4), m = +today.slice(4,6), nm = m === 12 ? `${y + 1}01` : `${y}${String(m + 1).padStart(2, '0')}`;
+  const has = all.some(it => (it.s || it.e).slice(0,6) === nm || (it.e || it.s).slice(0,6) === nm) || Object.keys(dayMap0).some(d => d.slice(0,6) === nm);
+  if (has) { box.hidden = true; return; }
+  box.innerHTML = `<b>${+nm.slice(4,6)} 月班表還沒同步過來</b>目前只到 ${esc(mdw(Object.keys(dayMap0).concat(all.map(it => (it.e || it.s).slice(0,8))).sort().pop() || today))}。新班表要在 eCrew App 匯出到「工作」行事曆後，這裡才會出現。`;
+  box.hidden = false;
+}
 function render(anim = true){
   $('view').classList.toggle('noanim', !anim);
   $('vList').setAttribute('aria-pressed', state.view === 'list');
   $('vCal').setAttribute('aria-pressed', state.view === 'cal');
   $('vText').setAttribute('aria-pressed', state.view === 'text');
-  if (!state.month) { $('title').textContent = '班表'; $('view').innerHTML = `<p class="empty">${state.loading ? '讀取班表中…' : '目前沒有班表資料'}</p>`; return; }
+  renderSyncNote();
+  if (!state.month) { $('title').textContent = '班表'; $('view').innerHTML = `<p class="empty">${state.loading ? '讀取班表中…' : state.error ? '班表還沒載入：' + esc(state.error === 'no key' ? '網址少了金鑰' : state.error) : '目前沒有班表資料'}</p>`; return; }
   $('title').textContent = `${mLabel(state.month)}班表`;
   const list = items();
   if (!list.length && state.view !== 'cal') { $('view').innerHTML = `<p class="empty">這個月沒有班</p>`; return; }
-  if (state.view === 'text') { $('view').innerHTML = `<pre id="txt">${text().split('\n').map(l => l.startsWith('　') ? esc(l) : `<b>${esc(l)}</b>`).join('\n')}</pre>`; return; }
+  if (state.view === 'text') { $('view').innerHTML = `<pre id="txt">${text().split('\n').map(l => l.startsWith('　') ? esc(l) : `<b>${esc(l)}</b>`).join('\n')}</pre><button class="copy2" id="copy2">複製這份班表</button>`; return; }
   if (state.view === 'cal') { pickSel(); $('view').innerHTML = calHtml(); return; }
   const rows = [...list.map(it => ({k: it.s || it.e, it})), ...offBlocks(state.month).map(b => ({k: b.s + 'T0000', b}))].sort((a, b) => a.k < b.k ? -1 : 1);
   const nowS = nowTPE(), isPast = r => r.it ? (r.it.e || r.it.s) < nowS : r.b.e < nowS.slice(0,8);
@@ -1138,7 +1295,9 @@ function refresh(){
   if (state.loading) return;
   const gas = typeof google !== 'undefined' && google.script && google.script.run;
   if (!gas && !API) { state.error = 'no key'; renderStatus(); render(); if (!all.length) renderNow(); return; }
-  state.loading = true; state.error = null; renderStatus(); if (!state.month) render();
+  state.loading = true; state.error = null; state.slow = false; renderStatus(); if (!state.month) render();
+  if (!all.length) renderNow();
+  clearTimeout(slowTimer); slowTimer = setTimeout(() => { if (state.loading) { state.slow = true; if (!all.length) renderNow(); } }, 4000);
   const ok = ics => {
     state.loading = false;
     try {
@@ -1191,7 +1350,11 @@ $('months').addEventListener('click', e => { const b = e.target.closest('[data-m
 $('vList').addEventListener('click', () => setView('list'));
 $('vCal').addEventListener('click', () => setView('cal'));
 $('vText').addEventListener('click', () => setView('text'));
+$('statsHelpBtn').addEventListener('click', () => {
+  const open = $('statsHelp').hidden; $('statsHelp').hidden = !open; $('statsHelpBtn').setAttribute('aria-expanded', open);
+});
 $('view').addEventListener('click', e => {
+  if (e.target.closest('#copy2')) { copyBtn.click(); return; }
   if (e.target.closest('#showPast')) { state.showPast = !state.showPast; render(false); return; }
   const b = e.target.closest('[data-d]'); if (!b) return;
   state.sel = b.dataset.d;
@@ -1210,6 +1373,30 @@ function setTab(t, scroll){
 }
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab, true); });
 setTab(store.get('roster.tab', 'now'));
+
+document.addEventListener('click', e => { if (e.target.closest('[data-retry]')) { refresh(); refreshStatus(true); } });
+/* pull down at the top of the page to refresh, so the action is in thumb reach */
+(() => {
+  let y0 = null, pulled = 0;
+  const ptr = $('ptr');
+  addEventListener('touchstart', e => { y0 = scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; pulled = 0; }, {passive: true});
+  addEventListener('touchmove', e => { if (y0 === null) return; pulled = e.touches[0].clientY - y0; ptr.classList.toggle('on', pulled > 80); }, {passive: true});
+  addEventListener('touchend', () => { if (y0 !== null && pulled > 80) { refresh(); refreshStatus(true); } y0 = null; ptr.classList.remove('on'); }, {passive: true});
+})();
+/* swipe left or right on the roster to change month */
+(() => {
+  let sx = null, sy = 0;
+  $('view').addEventListener('touchstart', e => { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, {passive: true});
+  $('view').addEventListener('touchend', e => {
+    if (sx === null || !state.month) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const i = months.indexOf(state.month), j = dx < 0 ? i + 1 : i - 1;
+    if (j < 0 || j >= months.length) return;
+    state.month = months[j]; state.sel = null; state.showPast = false;
+    renderMonths(); render(); resetCopy(); renderMap(); renderStats();
+  }, {passive: true});
+})();
 
 const copyBtn = $('copy');
 function resetCopy(){ copyBtn.classList.remove('ok'); copyBtn.disabled = !state.month; copyBtn.textContent = '複製'; copyBtn.setAttribute('aria-label', state.month ? `複製${mLabel(state.month)}班表文字` : '複製班表文字'); }
@@ -1231,6 +1418,7 @@ copyBtn.addEventListener('click', async () => {
   copyBtn.textContent = '長按複製';
 });
 
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!KEY && !(typeof google !== 'undefined' && google.script)) forgetDevice();
 const cached0 = KEY ? store.get('roster.cache3', null) : null;
 const cached = cached0 && cached0.k === KEY ? cached0 : null;
