@@ -37,7 +37,7 @@
 --rest:light-dark(#127a4b,#62d39b);
 --night:light-dark(#2a1d30,#2b2131);
 --roseN:#ff8fb3;
---warn:light-dark(#b3261e,#ff8a80);--past:light-dark(#7a6f80,#8f8494);--amber:light-dark(#8f5300,#f4b552);
+--warn:light-dark(#b3261e,#ff8a80);--past:light-dark(#6f6475,#8f8494);--amber:light-dark(#8f5300,#f4b552);
 --fig:"Barlow Condensed","Noto Sans TC",sans-serif;
 --pink:var(--rose);--pinksoft:var(--rosesoft);--blush:var(--ground);--chip:var(--bg);--onpink:#ffffff;
 --sea:light-dark(#f4f0f6,#19141c);--landc:light-dark(#e2d9e6,#30273a);--gridline:light-dark(#ebe4ee,#221b26)}
@@ -59,7 +59,7 @@ h1{margin:0;font-size:21px;line-height:1.1;font-weight:900;letter-spacing:.06em}
 h1 span{color:inherit}
 .sub{margin:4px 0 0;color:var(--mute);font-size:13px}
 .sub.err{color:var(--warn);font-weight:500}
-.refresh{flex:none;min-height:40px;padding:0 14px 0 11px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.refresh{flex:none;min-height:44px;padding:0 14px 0 11px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .refresh svg{width:17px;height:17px;color:var(--rose)}
 .refresh[disabled]{opacity:.7;cursor:progress}
 .refresh[disabled] svg{animation:spin 1s linear infinite}
@@ -68,7 +68,7 @@ h1 span{color:inherit}
 .months::-webkit-scrollbar{display:none}
 .months .pill{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:0;background:none;color:var(--mute);font-size:15px;font-weight:700;box-shadow:inset 0 -3px 0 transparent}
 .months .pill[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--rose)}
-.pill{min-height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
+.pill{min-height:44px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
 main{padding:16px 0 48px}
 
 /* change notice */
@@ -104,6 +104,20 @@ main{padding:16px 0 48px}
 .facts dt{font-size:12px;color:rgba(255,255,255,.66)}
 .facts dd{margin:2px 0 0;font-size:17px;font-weight:700;line-height:1.3}
 .facts dd .num{font-size:21px;font-weight:600}
+.wk{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.wk-h{margin:0 0 8px;font-size:12px;color:rgba(255,255,255,.66)}
+.wk-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wk-l li{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:86px;padding:7px 0 6px;border-radius:10px;background:rgba(255,255,255,.08);text-align:center;font-size:12px;line-height:1.25}
+.wk-w{color:rgba(255,255,255,.66)}
+.wk-l .we .wk-w,.wk-l .today .wk-w{color:#fff;font-weight:700}
+.wk-l b{font:600 19px/1.15 var(--fig)}
+.wk-n{font-weight:700;overflow-wrap:anywhere}
+.wk-t{font-size:13px;color:rgba(255,255,255,.8)}
+.wk-off{background:rgba(126,226,173,.16)!important}
+.wk-off .wk-n{color:#7ee2ad;font-size:15px}
+.wk-fly .wk-n,.wk-back .wk-n{color:var(--roseN)}
+.wk-none .wk-n{color:rgba(255,255,255,.5)}
+.wk-l .today{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
 .now .wxk{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;color:rgba(255,255,255,.66)}
 .wxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;margin-top:6px}
 .wxd{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:8px;align-items:center}
@@ -197,9 +211,9 @@ main{padding:16px 0 48px}
 .bar-r{display:flex;align-items:center;gap:8px}
 .title{margin:0;font-size:22px;font-weight:900;letter-spacing:.03em}
 .seg{display:flex;padding:3px;border-radius:22px;background:var(--ground)}
-.seg button{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:none;font-size:14px;font-weight:700;color:var(--mute)}
+.seg button{min-height:44px;padding:0 12px;border:0;border-radius:18px;background:none;font-size:14px;font-weight:700;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 3px light-dark(rgba(42,29,48,.12),rgba(0,0,0,.4))}
-.copy{flex:none;min-height:40px;padding:0 15px;border:0;border-radius:20px;background:var(--rose);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.copy{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:var(--rose);color:light-dark(#fff,#1f1424);font-size:14px;font-weight:700;white-space:nowrap}
 .copy.ok{background:var(--ink);color:var(--bg)}
 .copy[disabled]{opacity:.5}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:2px 0 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -213,6 +227,7 @@ li.row{position:relative;display:grid;grid-template-columns:4em minmax(0,1fr);ga
 li.row:last-child{border-bottom:0}
 li.row.nx::before{content:'';position:absolute;left:-10px;top:16px;bottom:16px;width:3px;border-radius:2px;background:var(--rose)}
 .d{font:600 30px/1 var(--fig);white-space:nowrap;letter-spacing:.01em}
+.d .wdy{display:block;margin-top:5px;font:700 13px/1.2 "Noto Sans TC",sans-serif;color:var(--mute);letter-spacing:0}
 .c{font-size:18px;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .t{font-size:15px;color:var(--mute);white-space:nowrap;margin-top:4px}
 .t b{color:var(--ink);font:600 19px/1.2 var(--fig);letter-spacing:.02em}
@@ -244,10 +259,10 @@ li.row.off .t{white-space:normal}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 .sync-note{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--ground);border-left:4px solid var(--amber);font-size:14px;line-height:1.55}
 .sync-note b{display:block;font-size:15px}
-.help-btn{margin:0 0 8px;min-height:36px;padding:0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.help-btn{margin:0 0 8px;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .stats-help{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--ground);font-size:13px;line-height:1.65;color:var(--mute)}
 .stats-help b{color:var(--ink)}
-.copy2{display:block;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--rose);color:#fff;font-size:16px;font-weight:700}
+.copy2{display:block;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--rose);color:light-dark(#fff,#1f1424);font-size:16px;font-weight:700}
 .ptr{position:fixed;left:50%;top:10px;z-index:30;transform:translate(-50%,-70px);padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;transition:transform .15s;pointer-events:none}
 .ptr.on{transform:translate(-50%,0)}
 .lb.est{fill:var(--mute);font-weight:500}
@@ -268,11 +283,11 @@ li.row.off .t{white-space:normal}
 .day{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:6px 0 8px;min-height:80px;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left}
 .day[aria-pressed=true]{background:var(--ground)}
 .dn{font:600 17px/1 var(--fig);width:26px;height:26px;display:grid;place-items:center;border-radius:13px;margin:0 0 2px 3px}
-.day.today .dn{background:var(--rose);color:#fff}
+.day.today .dn{background:var(--rose);color:light-dark(#fff,#1f1424)}
 .day.past .dn{color:var(--past)}
 .day.past .ev{background:var(--ground);color:var(--past);box-shadow:none}
-.ev{display:block;min-height:35px;font-size:12px;line-height:1.2;font-weight:700;padding:3px 4px;margin:0 3px;border-radius:6px;background:var(--rose);color:#fff;overflow-wrap:anywhere}
-.ev small{display:block;font:600 14px/1.1 var(--fig);opacity:.95}
+.ev{display:block;min-height:35px;font-size:12px;line-height:1.2;font-weight:700;padding:3px 4px;margin:0 3px;border-radius:6px;background:var(--rose);color:light-dark(#fff,#1f1424);overflow-wrap:anywhere}
+.ev small{display:block;font:600 14px/1.1 var(--fig)}
 .ev.r-start{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .ev.r-mid{margin-left:0;margin-right:0;border-radius:0}
 .ev.r-end{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
@@ -292,6 +307,9 @@ pre{margin:8px 0 0;padding:18px;border-radius:16px;background:var(--ground);font
 .icsbox p{margin:2px 0 0;color:var(--mute)}
 .ics-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
 .icsbox .warnnote{margin-top:6px;font-size:13px}
+.ics-act{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ics-act .pill{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
+.ics-act .pri{background:var(--rose);border-color:var(--rose);color:light-dark(#fff,#1f1424)}
 .icsbox code{display:block;margin-top:8px;font-size:12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .foot{margin-top:10px;font-size:13px;color:var(--mute);line-height:1.7}
 .foot summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
@@ -378,9 +396,9 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
   </div>
   <div class="stats" id="stats"></div>
   <button class="help-btn" id="statsHelpBtn" aria-expanded="false" aria-controls="statsHelp">這些數字怎麼算</button>
-  <p class="stats-help" id="statsHelp" hidden><b>航段</b>：起飛到落地算一段。<b>表訂飛時</b>：班表上每段起飛到落地的時間加總。<b>執勤時數</b>：每次報到到簽退的時間加總。<b>外站過夜</b>：在國外過夜的晚數。<b>休假</b>：休假、排休、年假等天數。</p>
+  <p class="stats-help" id="statsHelp" hidden><b>飛行趟數</b>：從台灣出發、回到台灣算一趟，跟地圖上的趟數一樣。<span id="legsNote"></span><b>表訂飛時</b>：班表上每段起飛到落地的時間加總。<b>執勤時數</b>：每次報到到下班的時間加總。<b>外站過夜</b>：在國外過夜的晚數。<b>休假</b>：休假、排休、年假等天數。</p>
   <div id="view"><p class="empty">讀取班表中…</p></div>
-  <div class="icsbox"><div class="ics-row"><div><b>訂閱到手機日曆</b><p>貼到 iPhone 行事曆「加入訂閱的行事曆」或 Google 日曆「透過網址新增」，班表會自動同步（含航班號和休假）。手機日曆會用你所在地的時間顯示。</p><p class="warnnote">拿到這個網址的人都看得到班表，請只給信任的人。Google 日曆可能要等最多一天才更新。</p></div><button class="pill" id="icsCopy">複製訂閱網址</button></div><code id="icsUrl" hidden></code></div>
+  <div class="icsbox"><b>訂閱到手機日曆</b><p>點一下就能把班表加到手機日曆，之後會自動同步（含航班號和休假）。手機日曆會用你所在地的時間顯示。</p><div class="ics-act"><a class="pill pri" id="icsApple" href="#">加到 iPhone 行事曆</a><a class="pill" id="icsGoogle" href="#" target="_blank" rel="noopener">加到 Google 日曆</a><button class="pill" id="icsCopy">複製訂閱網址</button></div><p class="warnnote">拿到這個網址的人都看得到班表，請只給信任的人。Google 日曆可能要等最多一天才更新。</p><code id="icsUrl" hidden></code></div>
   <details class="foot"><summary>資料來源與說明</summary>
     <p>時間都是台灣時間；每段勤務的時間是報到 → 下班。</p>
     <p>班表：iCloud「工作」日曆，每次打開或按「重新抓取」時讀取。</p>
@@ -584,7 +602,7 @@ function atPort(t, c, withDate = true){
   return `<span class="num">${esc(withDate || dayDiff ? z.md + ' ' : '')}${esc(z.hm)}</span><span class="tz">${esc(cityShort(c))}</span>`
     + `<span class="tw">（台灣 <span class="num">${esc(dayDiff ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>）</span>`;
 }
-const fmtH = h => `${Math.round(h * 10) / 10} 小時`;
+const fmtH = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`; };
 /* the separate duties (report to sign-off) that make up one roster item */
 function dutiesOf(it){
   const a = it.s || it.e, b = it.e || it.s;
@@ -639,7 +657,13 @@ const ST = {'準時': ['ok', '準時'], '延遲': ['warn', '延誤'], '延誤': 
 const stOf = r => ST[r.st] || ['warn', r.st || '更新中'];
 const pill = l => { const r = fidsOf(l); if (!r) return ''; const [c, t] = stOf(r); return `<span class="st st-${c}">${esc(t)}</span>`; };
 const isActive = it => !!it.s && it.s <= nowTPE() && (it.e || it.s) >= nowTPE();
-const dutyTag = it => isActive(it) ? `<span class="tag live">${it.layover ? '外站中' : '執勤中'}</span>` : '<span class="tag next">下一班</span>';
+const dutyTag = it => {
+  if (!isActive(it)) return '<span class="tag next">下一班</span>';
+  const a = airborne(), fl = it.flights || [];
+  if (a && fl.includes(a.l)) return '<span class="tag live">飛行中</span>';
+  const done = fl.filter(l => tpeMs(l.arr) <= Date.now()), at = done.length ? done[done.length - 1].to : fl.length ? fl[0].from : it.layover ? it.codes[0] : null;
+  return `<span class="tag live">${at && isAbroad(at) ? `在${esc(cityShort(at))}` : '執勤中'}</span>`;
+};
 const clean = v => String(v == null ? '' : v).trim().replace(/^-$/, '');
 const hm2 = t => t ? t.slice(11, 16) : '';
 const day2 = t => t ? md2(t.slice(0, 10)) : '';
@@ -933,7 +957,9 @@ function renderStats(){
   const box = $('stats');
   if (!state.month) { box.innerHTML = ''; return; }
   const st = monthStats(state.month);
-  box.innerHTML = [['航段', `${st.legs}`], ['表訂飛時', hmDur(st.block)], ['執勤時數', hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
+  const trips = all.filter(it => it.kind === 'flight' && monthKey(it) === state.month).length;
+  $('legsNote').textContent = `這個月共 ${st.legs} 個航段（起飛到落地算一段）。`;
+  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', hmDur(st.block)], ['執勤時數', hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
     .map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
 }
 
@@ -1073,16 +1099,19 @@ function renderNow(){
     if (isAbroad(to)) { const z = zoneAt(arr, TZ[to]); clk = clockHtml('落地', z.hm, `${esc(cityShort(to))}時間，${src}<br>台灣 ${esc(hhmm(arrS))}`); }
     else clk = clockHtml('落地', hhmm(arrS), `${esc(cityShort(to))}，${src}`);
     facts.push(fact('航班', numTxt(fno(air.l))), fact('還要飛', esc(durText(arr - nowMs)), true));
-    if (active && active.e && BASE.has(to) && !active.flights.some(l => tpeMs(l.dep) > nowMs)) facts.push(fact('簽退', factAt(active.e, 'TPE', false)));
+    if (active && active.e && BASE.has(to) && !active.flights.some(l => tpeMs(l.dep) > nowMs)) facts.push(fact('下班', factAt(active.e, 'TPE', false)));
     trip = active && active.flights && active.flights.length ? active.flights : [air.l];
     if (!BASE.has(to)) { wc = to; wItem = active; }
   } else if (active && active.layover) {
-    const done = active.flights.filter(l => tpeMs(l.arr) <= nowMs), at = done.length ? done[done.length - 1].to : active.codes[0];
+    const done = active.flights.filter(l => tpeMs(l.arr) <= nowMs), at = done.length ? done[done.length - 1].to : active.flights.length ? active.flights[0].from : active.codes[0];
     const nextDuty = dutiesOf(active).find(d => tpeMs(d.s) > nowMs);
     const next = active.flights.find(l => tpeMs(l.dep) > nowMs), last = active.flights[active.flights.length - 1];
     if (isAbroad(at)) {
       head = `在${cityShort(at)}過夜`; wc = at; wItem = active;
       clk = clockHtml('當地', zoneAt(nowMs, TZ[at]).hm, `${esc(cityShort(at))}時間<br>${esc(diffTxt(at))}`);
+    } else if (next && !done.length) {
+      head = `準備飛往${cityShort(next.to)}`;
+      clk = clockHtml('起飛', hhmm(next.dep), `${esc(apName(next.from))}，表訂`);
     }
     if (nextDuty) {
       const from = nextDuty.legs[0] ? nextDuty.legs[0].from : at;
@@ -1090,11 +1119,11 @@ function renderNow(){
     }
     if (next) facts.push(fact(`${fno(next)} 起飛`, factAt(next.dep, next.from)));
     if (last && !isAbroad(last.to)) facts.push(fact(`落地${cityShort(last.to)}（表訂）`, factAt(last.arr, last.to)));
-    if (active.e) facts.push(fact('簽退', factAt(active.e, last ? last.to : 'TPE')));
+    if (active.e) facts.push(fact('下班', factAt(active.e, last ? last.to : 'TPE')));
     trip = active.flights;
   } else if (active) {
     head = `執勤中：${label(active)}`;
-    if (active.e) { clk = clockHtml('簽退', hhmm(active.e), '台灣時間'); facts.push(fact('簽退倒數', esc(durText(tpeMs(active.e) - nowMs)), true)); }
+    if (active.e) { clk = clockHtml('下班', hhmm(active.e), '台灣時間'); facts.push(fact('下班倒數', esc(durText(tpeMs(active.e) - nowMs)), true)); }
     if (active.kind === 'flight') {
       trip = active.flights; wc = active.codes.find(c => AP[c]) || null; wItem = active;
       const last = active.flights[active.flights.length - 1];
@@ -1130,7 +1159,25 @@ function renderNow(){
   box.hidden = false;
   box.classList.toggle('intro', heroIntro && !!jn);
   if (jn) heroIntro = false;
-  box.innerHTML = `${staleHtml}<div class="now-top"><div><h2 class="now-h">${esc(head)}</h2>${sub ? `<p class="now-sub">${esc(sub)}</p>` : ''}</div>${clk}</div>${jn}${facts.length ? `<dl class="facts">${facts.join('')}</dl>` : ''}${wxHtml}`;
+  box.innerHTML = `${staleHtml}<div class="now-top"><div><h2 class="now-h">${esc(head)}</h2>${sub ? `<p class="now-sub">${esc(sub)}</p>` : ''}</div>${clk}</div>${jn}${facts.length ? `<dl class="facts">${facts.join('')}</dl>` : ''}${weekHtml()}${wxHtml}`;
+}
+
+function weekHtml(){
+  const map = dayMap(), t0 = dayMs(nowTPE().slice(0,8)), cells = [];
+  for (let i = 0; i < 7; i++) {
+    const t = t0 + i * 864e5, k = dayKey(t), w = new Date(t).getUTCDay();
+    const evs = map[k] || [], e = evs.find(x => x.it.kind === 'flight') || evs[0];
+    let cls = 'none', name = '', a = '', b = '';
+    if (e) {
+      const {it, role} = e, where = it.kind === 'flight' ? cityShort(it.codes[0]) : short(it);
+      if (it.kind === 'flight' && role === 'mid') { cls = 'away'; name = where; }
+      else if (it.kind === 'flight' && role === 'end') { const L = it.flights && it.flights[it.flights.length - 1]; cls = 'back'; name = '回台'; a = L && !isAbroad(L.to) ? hhmm(L.arr) : (it.e ? hhmm(it.e) : ''); }
+      else { cls = it.kind === 'flight' ? 'fly' : 'duty'; name = where; a = it.s ? hhmm(it.s) : ''; if (role === 'single' && it.e) b = hhmm(it.e); }
+    } else if (isOff(k)) { cls = 'off'; name = '休'; }
+    const lbl = `${md(k)}（${WD[w]}）${name || '沒有排班'}${a ? ' ' + a : ''}${b ? ' 到 ' + b : ''}`;
+    cells.push(`<li class="wk-${cls}${i === 0 ? ' today' : ''}${w === 0 || w === 6 ? ' we' : ''}" aria-label="${esc(lbl)}"><span class="wk-w" aria-hidden="true">${i === 0 ? '今天' : WD[w]}</span><b class="num" aria-hidden="true">${+k.slice(6,8)}</b><span class="wk-n" aria-hidden="true">${esc(name || '—')}</span>${a ? `<span class="num wk-t" aria-hidden="true">${esc(a)}</span>` : ''}${b ? `<span class="num wk-t" aria-hidden="true">–${esc(b)}</span>` : ''}</li>`);
+  }
+  return `<div class="wk"><p class="wk-h">接下來 7 天，台灣時間</p><ol class="wk-l">${cells.join('')}</ol></div>`;
 }
 
 /* ---------- roster change notice (vs. last visit, this device) ---------- */
@@ -1156,9 +1203,9 @@ function spanLine(it){
   const sameDay = it.s && it.e && it.s.slice(0,8) === it.e.slice(0,8);
   if (it.kind === 'standby') return `<span class="k">待命</span>${atPort(it.s, 'TPE', false)}${ARR}${atPort(it.e, 'TPE', false)}`;
   if (it.kind === 'train') return `${atPort(it.s, 'TPE', false)}${ARR}${atPort(it.e, 'TPE', false)}`;
-  if (!it.s) return `<span class="k">簽退</span>${atPort(it.e, to)}（去程不在這份班表）`;
+  if (!it.s) return `<span class="k">下班</span>${atPort(it.e, to)}（去程不在這份班表）`;
   if (!it.e) return `<span class="k">報到</span>${atPort(it.s, from)}（回程不在這份班表）`;
-  return `<span class="k">報到</span>${atPort(it.s, from, !sameDay)}${ARR}<span class="k">簽退</span>${atPort(it.e, to, !sameDay)}`;
+  return `<span class="k">報到</span>${atPort(it.s, from, !sameDay)}${ARR}<span class="k">下班</span>${atPort(it.e, to, !sameDay)}`;
 }
 function segLine(d, i, n){
   const L = d.legs, a = L[0], z = L[L.length - 1];
@@ -1183,7 +1230,7 @@ function rowHtml(it){
   const restNote = r0 && !r0.short && r0.rest < 36 && it.kind !== 'train' ? `<span class="rest">報到前休息 ${fmtH(r0.rest)}</span>` : '';
   const segs = multi ? `<ul class="segs">${ds.map((d, i) => segLine(d, i, ds.length)).join('')}</ul>` : '';
   const fl = !multi && it.flights && it.flights.length ? `<div class="fl num">${it.flights.map(l => esc(fno(l)) + pill(l)).join(' → ')}${it.flights.length ? `<span class="rest">落地 ${atPort(it.flights[it.flights.length - 1].arr, it.flights[it.flights.length - 1].to, false)}</span>` : ''}</div>` : '';
-  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}</div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
+  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}<small class="wdy">週${WD[new Date(dayMs((it.s || it.e).slice(0,8))).getUTCDay()]}</small></div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
 }
 
 function offRowHtml(b, i){
@@ -1191,7 +1238,7 @@ function offRowHtml(b, i){
   let weekend = false;
   for (let t = dayMs(b.s); t <= dayMs(b.e); t += 864e5) { const w = new Date(t).getUTCDay(); if (w === 0 || w === 6) weekend = true; }
   const names = [...new Set(b.days.flatMap(d => (dayMap0[d] || []).filter(c => c in OFFN).map(c => OFFN[c])))].join('、');
-  return `<li class="row off${past ? ' past' : ''}"><div class="d num">${esc(md(b.s))}</div><div><div class="c">休假 ${b.n} 天${weekend ? '<span class="tag ok">含週末</span>' : ''}</div><div class="t">${esc(b.n > 1 ? `${mdw(b.s)} → ${mdw(b.e)}` : mdw(b.s))}・${esc(names)}</div></div></li>`;
+  return `<li class="row off${past ? ' past' : ''}"><div class="d num">${esc(md(b.s))}<small class="wdy">週${WD[new Date(dayMs(b.s)).getUTCDay()]}</small></div><div><div class="c">休假 ${b.n} 天${weekend ? '<span class="tag ok">含週末</span>' : ''}</div><div class="t">${esc(b.n > 1 ? `${mdw(b.s)} → ${mdw(b.e)}` : mdw(b.s))}・${esc(names)}</div></div></li>`;
 }
 
 function dayMap(){
@@ -1210,7 +1257,7 @@ function dayMap(){
 function chipHtml({it, role}){
   let txt = '', sub = '';
   if (role === 'single' || role === 'start') { txt = short(it); sub = it.s ? hhmm(it.s) : ''; }
-  else if (role === 'end') { const L = it.flights && it.flights[it.flights.length - 1]; txt = L && L.to && !isAbroad(L.to) ? '落地' : '簽退'; sub = L && txt === '落地' ? hhmm(L.arr) : hhmm(it.e); }
+  else if (role === 'end') { const L = it.flights && it.flights[it.flights.length - 1]; txt = L && L.to && !isAbroad(L.to) ? '落地' : '下班'; sub = L && txt === '落地' ? hhmm(L.arr) : hhmm(it.e); }
   return `<span class="ev k-${it.kind} r-${role}">${txt ? esc(txt) : '&nbsp;'}${sub ? `<small class="num">${esc(sub)}</small>` : ''}</span>`;
 }
 
@@ -1334,6 +1381,7 @@ setInterval(() => { if (document.visibilityState === 'visible') refreshStatus();
 setInterval(() => { if (document.visibilityState === 'visible') { renderMap(); renderNow(); } }, 60000);
 setInterval(() => { if (document.visibilityState === 'visible') loadWeather(); }, 30 * 60e3);
 if (!ICS_LINK) document.querySelector('.icsbox').hidden = true;
+else { const wc = ICS_LINK.replace(/^https:/, 'webcal:'); $('icsApple').href = wc; $('icsGoogle').href = 'https:\/\/calendar.google.com\/calendar\/render?cid=' + encodeURIComponent(wc); }
 $('icsCopy').addEventListener('click', async () => {
   let ok = false;
   try { await navigator.clipboard.writeText(ICS_LINK); ok = true; } catch (e) { ok = legacyCopy(ICS_LINK); }

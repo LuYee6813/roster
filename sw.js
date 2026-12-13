@@ -1,7 +1,7 @@
 // 班表速查 offline cache: keeps the page, icons, fonts and map/weather-icon libraries on the device,
 // so the page still opens on roaming or without signal. Roster data stays in the page's own storage;
 // roster, flight status and weather requests always go to the network and are never cached here.
-const CACHE = 'roster-v17';
+const CACHE = 'roster-v18';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
