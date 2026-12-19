@@ -598,9 +598,9 @@ const diffTxt = c => { const h = offsetH(c); return h === 0 ? '跟台灣同時�
 function atPort(t, c, withDate = true){
   if (!t) return '';
   if (!isAbroad(c)) return `<span class="num">${esc(withDate ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>`;
-  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t);
+  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t), same = z.wall === tpeMs(t) + 288e5;
   return `<span class="num">${esc(withDate || dayDiff ? z.md + ' ' : '')}${esc(z.hm)}</span><span class="tz">${esc(cityShort(c))}</span>`
-    + `<span class="tw">（台灣 <span class="num">${esc(dayDiff ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>）</span>`;
+    + (same ? '' : `<span class="tw">（台灣 <span class="num">${esc(dayDiff ? md(t) + ' ' : '')}${esc(hhmm(t))}</span>）</span>`);
 }
 const fmtH = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`; };
 /* the separate duties (report to sign-off) that make up one roster item */
@@ -624,7 +624,13 @@ function textBlock(it){
     const end = it.s.slice(0,8) === it.e.slice(0,8) ? hhmm(it.e) : `${mdw(it.e)}${hhmm(it.e)}`;
     t = it.kind === 'flight' ? `${hhmm(it.s)} 報到 → ${end} 下班` : `${hhmm(it.s)} → ${end}`;
   }
-  const fl = it.flights && it.flights.length ? `\n　航班 ${it.flights.map(fno).join(' → ')}` : '';
+  const base = (it.s || it.e).slice(0,8);
+  const depTxt = l => {
+    if (!isAbroad(l.from)) return `${l.dep.slice(0,8) !== base ? md(l.dep) + ' ' : ''}${hhmm(l.dep)} ${apName(l.from)}起飛`;
+    const z = zoneAt(tpeMs(l.dep), TZ[l.from]), same = z.wall === tpeMs(l.dep) + 288e5;
+    return `${z.md !== md(base) ? z.md + ' ' : ''}${z.hm} ${apName(l.from)}起飛${same ? '' : `（台灣 ${md(l.dep) !== z.md ? md(l.dep) + ' ' : ''}${hhmm(l.dep)}）`}`;
+  };
+  const fl = it.flights && it.flights.length ? it.flights.map(l => `\n　${fno(l)} ${depTxt(l)}`).join('') : '';
   return `${head}\n　${t}${fl}`;
 }
 
@@ -1066,8 +1072,8 @@ const fact = (k, v, cd) => `<div><dt>${esc(k)}</dt><dd${cd ? ' class="cd"' : ''}
 const numTxt = t => `<span class="num">${esc(t)}</span>`;
 const factAt = (t, c, withDate = true) => {
   if (!isAbroad(c)) return numTxt(`${withDate ? md(t) + ' ' : ''}${hhmm(t)}`);
-  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t);
-  return `${numTxt(`${withDate || dayDiff ? z.md + ' ' : ''}${z.hm}`)}<span class="tz">${esc(cityShort(c))}</span><span class="tw">台灣 ${esc((dayDiff ? md(t) + ' ' : '') + hhmm(t))}</span>`;
+  const z = zoneAt(tpeMs(t), TZ[c]), dayDiff = z.md !== md(t), same = z.wall === tpeMs(t) + 288e5;
+  return `${numTxt(`${withDate || dayDiff ? z.md + ' ' : ''}${z.hm}`)}<span class="tz">${esc(cityShort(c))}</span>${same ? '' : `<span class="tw">台灣 ${esc((dayDiff ? md(t) + ' ' : '') + hhmm(t))}</span>`}`;
 };
 const clockHtml = (verb, big, small) => `<div class="clock"><b><small>${esc(verb)}</small>${esc(big)}</b><span>${small}</span></div>`;
 let slowTimer = null;
@@ -1139,7 +1145,7 @@ function renderNow(){
       facts.push(fact('下一個勤務', esc(label(nx))), fact('距離報到', esc(durText(tpeMs(nx.s) - nowMs)), true));
       const r0 = restInfo.get(nx.s);
       if (r0) facts.push(fact('報到前休息', `${esc(fmtH(r0.rest))}${r0.short ? '<span class="tw">可能偏短（估算）</span>' : ''}`));
-      if (nx.kind === 'flight') { trip = nx.flights; wc = nx.codes.find(c => AP[c]) || null; wItem = nx; }
+      if (nx.kind === 'flight') { trip = nx.flights; wc = nx.codes.find(c => AP[c]) || null; wItem = nx; const f0 = nx.flights[0]; if (f0) facts.splice(1, 0, fact(`${fno(f0)} 起飛`, factAt(f0.dep, f0.from))); }
     } else facts.push(fact('下一個勤務', '班表裡還沒有'));
     const nb = blocks.find(b => b.s > today && (!cb || b.s > cb.e));
     if (nb) facts.push(fact('下次休假', `${esc(mdw(nb.s))}起 ${numTxt(String(nb.n))} 天`));
@@ -1214,7 +1220,13 @@ function segLine(d, i, n){
   const rest = i > 0 && r ? `<span class="rest${r.short ? ' warn' : ''}">外站休息 ${fmtH(r.rest)}${r.short ? '，可能偏短' : ''}</span>` : '';
   return `<li><b>${name}</b> <span class="num">${esc(L.map(fno).join('/'))}</span>${L.map(pill).join('')}`
     + ` <span class="pt"><span class="k">報到</span>${atPort(d.s, a ? a.from : 'TPE', i > 0)}</span>`
+    + L.map(l => `　<span class="pt"><span class="k">${L.length > 1 ? esc(fno(l)) + ' ' : ''}起飛</span>${atPort(l.dep, l.from, l.dep.slice(0,8) !== d.s.slice(0,8))}</span>`).join('')
     + (z ? `　<span class="pt"><span class="k">落地${isAbroad(z.to) ? '' : esc(cityShort(z.to))}</span>${atPort(z.arr, z.to, z.arr.slice(0,8) !== d.s.slice(0,8))}</span>` : '') + rest + '</li>';
+}
+function legLine(l, i, n, base){
+  const name = n === 1 ? '航班' : i === 0 ? '去程' : i === n - 1 ? '回程' : '續程';
+  const land = i === n - 1 ? `　<span class="pt"><span class="k">落地${isAbroad(l.to) ? '' : esc(cityShort(l.to))}</span>${atPort(l.arr, l.to, l.arr.slice(0,8) !== base)}</span>` : '';
+  return `<li><b>${name}</b> <span class="num">${esc(fno(l))}</span>${pill(l)} <span class="pt"><span class="k">起飛</span>${atPort(l.dep, l.from, l.dep.slice(0,8) !== base)}</span>${land}</li>`;
 }
 function rowHtml(it){
   const past = (it.e || it.s) < nowTPE();
@@ -1229,7 +1241,8 @@ function rowHtml(it){
   ].join('');
   const restNote = r0 && !r0.short && r0.rest < 36 && it.kind !== 'train' ? `<span class="rest">報到前休息 ${fmtH(r0.rest)}</span>` : '';
   const segs = multi ? `<ul class="segs">${ds.map((d, i) => segLine(d, i, ds.length)).join('')}</ul>` : '';
-  const fl = !multi && it.flights && it.flights.length ? `<div class="fl num">${it.flights.map(l => esc(fno(l)) + pill(l)).join(' → ')}${it.flights.length ? `<span class="rest">落地 ${atPort(it.flights[it.flights.length - 1].arr, it.flights[it.flights.length - 1].to, false)}</span>` : ''}</div>` : '';
+  const base = (it.s || it.e).slice(0,8);
+  const fl = !multi && it.flights && it.flights.length ? `<ul class="segs">${it.flights.map((l, i, A) => legLine(l, i, A.length, base)).join('')}</ul>` : '';
   return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}<small class="wdy">週${WD[new Date(dayMs((it.s || it.e).slice(0,8))).getUTCDay()]}</small></div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
 }
 
