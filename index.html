@@ -64,7 +64,12 @@ h1 span{color:inherit}
 .refresh[disabled]{opacity:.7;cursor:progress}
 .refresh[disabled] svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.months{display:flex;gap:0;overflow-x:auto;margin:4px -4px 0;scrollbar-width:none}
+.mbar{display:flex;align-items:flex-end;gap:10px;margin-top:6px}
+.mbar .months{flex:1;min-width:0}
+.years{flex:none;margin-bottom:7px}
+.years:not([hidden])+.months .pill{min-height:57px;padding-bottom:7px}
+.years button{min-width:52px;padding:0 11px;font:600 17px/1 var(--fig)}
+.months{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
 .months::-webkit-scrollbar{display:none}
 .months .pill{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:0;background:none;color:var(--mute);font-size:15px;font-weight:700;box-shadow:inset 0 -3px 0 transparent}
 .months .pill[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--rose)}
@@ -328,7 +333,7 @@ pre{margin:8px 0 0;padding:18px;border-radius:16px;background:var(--ground);font
   .tabbar button[aria-pressed=true]{color:var(--rose)}
   .tabbar button[aria-pressed=true]::before{content:'';position:absolute;top:-1px;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--rose)}
   main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-  body[data-tab=now] .col-right,body[data-tab=now] .mapcard,body[data-tab=now] #months{display:none}
+  body[data-tab=now] .col-right,body[data-tab=now] .mapcard,body[data-tab=now] .mbar{display:none}
   body[data-tab=roster] .col-left{display:none}
   body[data-tab=map] .now,body[data-tab=map] .monitor,body[data-tab=map] .col-right{display:none}
   body[data-tab=map] .mapcard{margin-top:4px}
@@ -366,7 +371,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
       </button>
     </div>
     <p class="sub" id="status" role="status">讀取班表中…</p>
-    <nav class="months" id="months" aria-label="月份"></nav>
+    <nav class="mbar" aria-label="選擇月份"><div class="seg years" id="years" role="group" aria-label="年份" hidden></div><div class="months" id="months" role="group" aria-label="月份"></div></nav>
   </div>
 </header>
 <main class="wrap layout">
@@ -524,7 +529,7 @@ let all = [], months = [], nextIt = null;
 
 const mLabel = k => `${+k.slice(4)}月`;
 const items = () => state.month ? all.filter(it => monthKey(it) === state.month) : [];
-const text = () => [`［${mLabel(state.month)}班表］`, ...items().map(textBlock)].join('\n');
+const text = () => [`［${mTitle(state.month)}班表］`, ...items().map(textBlock)].join('\n');
 
 function setData(events, days, fetchedAt){
   rawEv = events; setDays(days || []);
@@ -556,9 +561,21 @@ function renderStatus(){
   else s.textContent = at ? `最後更新：${at}` : '';
 }
 
+/* year switch: go back to the month last seen in that year; first time, this month, or the month closest to today */
+const lastOf = {}, v4 = k => `${k.slice(0,4)} 年 ${+k.slice(4)} 月`;
+const mTitle = k => k.slice(0,4) === nowTPE().slice(0,4) ? mLabel(k) : v4(k);
+function monthIn(y){
+  const ms = months.filter(k => k.slice(0,4) === y), cur = nowTPE().slice(0,6);
+  if (ms.includes(lastOf[y])) return lastOf[y];
+  return ms.includes(cur) ? cur : cur < ms[0] ? ms[0] : ms[ms.length - 1];
+}
+function goMonth(k){ state.month = k; state.sel = null; state.showPast = false; renderMonths(); render(); resetCopy(); renderMap(); renderStats(); }
 function renderMonths(){
-  const yNow = nowTPE().slice(0,4);
-  $('months').innerHTML = months.map(k => `<button class="pill num" data-m="${esc(k)}" aria-pressed="${k===state.month}">${k.slice(0,4)!==yNow?esc(k.slice(0,4))+'/':''}${esc(mLabel(k))}</button>`).join('');
+  const y = (state.month || '').slice(0,4), ys = [...new Set(months.map(k => k.slice(0,4)))];
+  if (y) lastOf[y] = state.month;
+  $('years').hidden = ys.length < 2;
+  $('years').innerHTML = ys.map(v => `<button data-y="${esc(v)}" aria-pressed="${v === y}" aria-label="${esc(v)} 年">${esc(v)}</button>`).join('');
+  $('months').innerHTML = months.filter(k => k.slice(0,4) === y).map(k => `<button class="pill num" data-m="${esc(k)}" aria-pressed="${k===state.month}" aria-label="${esc(v4(k))}">${esc(mLabel(k))}</button>`).join('');
   centerMonth();
 }
 function centerMonth(){
@@ -863,7 +880,7 @@ function renderMap(){
   const box = $('map'); if (!box) return;
   const W = box.clientWidth, H = box.clientHeight, month = state.month, focus = focusDuty();
   const items = month ? all.filter(it => it.kind === 'flight' && monthKey(it) === month) : [];
-  $('mapSub').textContent = month ? `${mLabel(month)}，共 ${items.length} 趟飛行` : '';
+  $('mapSub').textContent = month ? `${mTitle(month)}，共 ${items.length} 趟飛行` : '';
   const nowS = nowTPE();
   $('mapTrips').innerHTML = items.map(it => {
     const n = it.s && it.e ? Math.round((dayMs(it.e.slice(0,8)) - dayMs(it.s.slice(0,8))) / 864e5) : 0;
@@ -919,7 +936,7 @@ function renderMap(){
     plane = `<g class="plane" transform="translate(${f1(a[0])} ${f1(a[1])}) rotate(${f1(ang)}) translate(-12 -12)"><path d="${PLANE}"/></g><text class="lb est" x="${f1(a[0] + 16)}" y="${f1(a[1] + 22)}" font-size="12">推算位置</text>`;
   }
   const rts = [...routes.values()].sort((a, b) => a.f - b.f).map(r => `<path class="rt${r.f ? ' f' : ''}" d="${r.d}"/>`).join('');
-  const aria = month ? `${mLabel(month)}航線：${[...dests.keys()].map(cityShort).join('、') || '沒有飛行'}` : '航線地圖';
+  const aria = month ? `${mTitle(month)}航線：${[...dests.keys()].map(cityShort).join('、') || '沒有飛行'}` : '航線地圖';
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}"><path class="grat" d="${path(d3.geoGraticule10())}"/><path class="land" d="${path(land)}"/>${rts}${baseSvg}${marks}${labels}${plane}</svg>`;
 }
 
@@ -1423,7 +1440,8 @@ let mapRaf = 0;
 const mapRO = new ResizeObserver(() => { cancelAnimationFrame(mapRaf); mapRaf = requestAnimationFrame(renderMap); });
 mapRO.observe($('map'));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshStatus(); });
-$('months').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; state.month = b.dataset.m; state.sel = null; state.showPast = false; renderMonths(); render(); resetCopy(); renderMap(); renderStats(); });
+$('months').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) goMonth(b.dataset.m); });
+$('years').addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (b && b.dataset.y !== state.month.slice(0,4)) { goMonth(monthIn(b.dataset.y)); const n = $('years').querySelector('[aria-pressed=true]'); if (n) n.focus({preventScroll: true}); } });
 $('vList').addEventListener('click', () => setView('list'));
 $('vCal').addEventListener('click', () => setView('cal'));
 $('vText').addEventListener('click', () => setView('text'));
