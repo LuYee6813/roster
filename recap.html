@@ -98,13 +98,16 @@ let T = null;
 function build(all, year){
   const legs = all.filter(l => l.t.slice(0, 4) === year).map(l => ({...l})), seen = {};
   let t = INTRO, km = 0;
+  /* keep a full year under about a minute: shorten every leg by the same factor */
+  const base = (l, i) => .17 + .3 * acos(clamp(dot(POS[l.a], POS[l.b]), -1, 1)) ** .8 + (i < 2 ? .6 : i < 4 ? .25 : 0);
+  const sum = legs.reduce((x, l, i) => x + base(l, i) + .03, 0), quick = min(1, 50 / sum);
   const visits = {}, cities = {};
   let trip = null;
   legs.forEach((l, i) => {
     const A = POS[l.a], B = POS[l.b], ang = acos(clamp(dot(A, B), -1, 1)), key = [l.a, l.b].sort().join();
     const k = seen[key] = (seen[key] || 0) + 1;
-    l.ang = ang; l.km = ang * R_KM; l.dur = .17 + .3 * ang ** .8 + (i < 2 ? .6 : i < 4 ? .25 : 0);
-    l.t0 = t; l.t1 = t + l.dur; t = l.t1 + .03; l.km0 = km; km += l.km;
+    l.ang = ang; l.km = ang * R_KM; l.dur = base(l, i) * quick;
+    l.t0 = t; l.t1 = t + l.dur; t = l.t1 + .03 * quick; l.km0 = km; km += l.km;
     const side = norm(cross(A, B)), n = max(10, round(ang * 48));
     const hgt = ang * (.13 + .035 * ((k - 1) % 6)), lat = ang * .035 * (floor(k / 2));
     l.pts = [];
@@ -284,8 +287,9 @@ function render(t){
   const hud = ease((t - INTRO + .3) / .4);
   if (hud > 0) {
     shade(1);
-    for (const r of rows(t)) { const y = 262 + r.y * 55, a = hud * r.a; g.globalAlpha = a; flag(r.c, 56, y, 50); g.globalAlpha = 1;
-      const c = HUE[GROUP[r.c] ?? 3]; text(`×${r.n}`, 122, y + 35, `700 ${40 + 8 * r.hot}px ${FIG}`, r.hot > .05 ? `rgb(${c})` : '#fff', 'left', a); }
+    const gap = min(55, 770 / T.nC), z = gap / 55;
+    for (const r of rows(t)) { const y = 262 + r.y * gap, a = hud * r.a; g.globalAlpha = a; flag(r.c, 56, y, 50 * z); g.globalAlpha = 1;
+      const c = HUE[GROUP[r.c] ?? 3]; text(`×${r.n}`, 122, y + 35 * z, `700 ${(40 + 8 * r.hot) * z}px ${FIG}`, r.hot > .05 ? `rgb(${c})` : '#fff', 'left', a); }
     const s = ease((t - cur.t0) / cur.dur), km = cur.km0 + cur.km * s, a = hud * (1 - outro);
     text(`${cur.t.slice(0, 4)}.${cur.t.slice(4, 6)}`, 1024, 300, `700 62px ${FIG}`, '#fff', 'right', a);
     text(`${nf(km)} km`, 1024, 356, `600 46px ${FIG}`, '#ff8fb3', 'right', a);

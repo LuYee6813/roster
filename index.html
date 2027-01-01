@@ -449,7 +449,8 @@ function parseIcs(raw){
     const S=toTPE(s.v,s.p),E=toTPE(e.v,e.p),day=S.slice(0,8),d=g('DESCRIPTION');
     const legs=d?d.v.split('\\n').map(x=>/^\s*([A-Z]{2})?(\d{1,4})\s*-\s*([A-Z]{3})\s*\((\d{4})(⁺([¹²³]))?[^)]*\)\s*-\s*([A-Z]{3})\s*\((\d{4})(⁺([¹²³]))?/.exec(x)).filter(Boolean)
       .map(m=>({al:m[1]||'CI',no:m[2],from:m[3],dep:addDays(day,SUP[m[6]]||0)+'T'+m[4],to:m[7],arr:addDays(day,SUP[m[10]]||0)+'T'+m[8]})):[];
-    out.push([S,E,name,legs]);
+    /* back-filled from screenshots: date and flights are right, times are only for sorting */
+    out.push(/X-ROSTER-NOTIME/.test(b)?[S,E,name,legs,1]:[S,E,name,legs]);
   }
   return {ev:out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),days};
 }
@@ -488,6 +489,8 @@ function build(events){
     out.push({s:x.s,e:end,kind:'flight',codes,layover:true,flights});
     i=j-1;
   }
+  const nt=new Set(events.filter(x=>x[4]).map(x=>x[0]));
+  if(nt.size)for(const it of out)if(nt.has(it.s||it.e))it.noTime=true;
   return out;
 }
 
@@ -619,6 +622,7 @@ function textBlock(it){
   const name = it.kind === 'flight' ? short(it) : label(it);
   const head = `${mdw(it.s || it.e)}${name}${it.layover ? '・外站過夜' : ''}`;
   let t;
+  if (it.noTime) return `${head}${it.flights && it.flights.length ? `\n　${it.flights.map(fno).join(' → ')}${it.layover ? `，${mdw(it.e)}回到台灣` : ''}` : ''}`;
   if (!it.s) t = `（去程未列）→ ${mdw(it.e)}${hhmm(it.e)} 下班`;
   else if (!it.e) t = `${hhmm(it.s)} 報到（回程未列）`;
   else {
@@ -932,7 +936,7 @@ function showTip(g){
 }
 
 /* ---------- days off ---------- */
-const OFFN = {'OFF': '休假', 'ADO': '排休', 'RDO': '自選休假', 'AL': '年假', '>OFF': '飛後休假', '>': '飛後休息'};
+const OFFN = {'OFF': '休假', 'ADO': '排休', 'RDO': '自選休假', 'AL': '年假', '>OFF': '飛後休假', '>': '飛後休息', 'FL': '休假'};
 let rawEv = [], dayMap0 = {};
 function setDays(days){ dayMap0 = {}; for (const [d, c] of days) (dayMap0[d] = dayMap0[d] || []).push(c); }
 const isOff = d => (dayMap0[d] || []).some(c => c in OFFN);
@@ -952,13 +956,15 @@ const offBlocks = m => offBlocksAll().filter(b => b.s.slice(0,6) === m || b.e.sl
 const hmDur = ms => `${Math.round(ms / 36e5)}h`;
 function monthStats(m){
   let legs = 0, block = 0, duty = 0, nights = 0;
-  for (const [s, e, , lg] of rawEv) {
+  let noTime = false;
+  for (const [s, e, , lg, nt] of rawEv) {
+    if (nt && s.slice(0,6) === m) noTime = true;
     if (s.slice(0,6) === m) duty += tpeMs(e) - tpeMs(s);
     for (const l of (lg || [])) if (l.dep.slice(0,6) === m) { legs++; block += tpeMs(l.arr) - tpeMs(l.dep); }
   }
   for (const it of all) if (it.layover && it.s && it.e && it.s.slice(0,6) === m) nights += Math.round((dayMs(it.e.slice(0,8)) - dayMs(it.s.slice(0,8))) / 864e5);
   const off = Object.keys(dayMap0).filter(d => d.slice(0,6) === m && isOff(d)).length;
-  return {legs, block, duty, nights, off};
+  return {legs, block, duty, nights, off, noTime};
 }
 function renderStats(){
   const box = $('stats');
@@ -966,7 +972,7 @@ function renderStats(){
   const st = monthStats(state.month);
   const trips = all.filter(it => it.kind === 'flight' && monthKey(it) === state.month).length;
   $('legsNote').textContent = `這個月共 ${st.legs} 個航段（起飛到落地算一段）。`;
-  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', hmDur(st.block)], ['執勤時數', hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
+  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', st.noTime ? '—' : hmDur(st.block)], ['執勤時數', st.noTime ? '—' : hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
     .map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
 }
 
@@ -975,7 +981,7 @@ let restWarn = new Map();
 let restInfo = new Map();
 function computeRest(){
   restWarn = new Map(); restInfo = new Map();
-  const ev = rawEv.map(([s, e, n]) => ({s, e, n})).sort((a, b) => a.s < b.s ? -1 : 1);
+  const ev = rawEv.filter(x => !x[4]).map(([s, e, n]) => ({s, e, n})).sort((a, b) => a.s < b.s ? -1 : 1);
   for (let i = 1; i < ev.length; i++) {
     const cur = ev[i], prev = ev[i - 1];
     const len = (tpeMs(prev.e) - tpeMs(prev.s)) / 36e5, rest = (tpeMs(cur.s) - tpeMs(prev.e)) / 36e5;
@@ -1229,7 +1235,9 @@ function legLine(l, i, n, base){
   const land = i === n - 1 ? `　<span class="pt"><span class="k">落地${isAbroad(l.to) ? '' : esc(cityShort(l.to))}</span>${atPort(l.arr, l.to, l.arr.slice(0,8) !== base)}</span>` : '';
   return `<li><b>${name}</b> <span class="num">${esc(fno(l))}</span>${pill(l)} <span class="pt"><span class="k">起飛</span>${atPort(l.dep, l.from, l.dep.slice(0,8) !== base)}</span>${land}</li>`;
 }
+const noTimeRow = it => `<li class="row past"><div class="d num">${esc(md(it.s || it.e))}<small class="wdy">週${WD[new Date(dayMs((it.s || it.e).slice(0,8))).getUTCDay()]}</small></div><div><div class="c">${esc(label(it))}${it.kind === 'train' ? '<span class="tag grey">不用飛</span>' : ''}${it.layover ? '<span class="tag">外站過夜</span>' : ''}</div>${it.flights && it.flights.length ? `<div class="t"><span class="num">${it.flights.map(l => esc(fno(l))).join(ARR)}</span>${it.layover ? `　<span class="k">回到台灣</span><span class="num">${esc(md(it.e))}</span>` : ''}</div>` : ''}</div></li>`;
 function rowHtml(it){
+  if (it.noTime) return noTimeRow(it);
   const past = (it.e || it.s) < nowTPE();
   const ds = it.kind === 'flight' ? dutiesOf(it) : [];
   const multi = ds.length > 1;
@@ -1270,7 +1278,8 @@ function dayMap(){
 
 function chipHtml({it, role}){
   let txt = '', sub = '';
-  if (role === 'single' || role === 'start') { txt = short(it); sub = it.s ? hhmm(it.s) : ''; }
+  if (it.noTime) { if (role !== 'mid') txt = role === 'end' ? '回台' : short(it); }
+  else if (role === 'single' || role === 'start') { txt = short(it); sub = it.s ? hhmm(it.s) : ''; }
   else if (role === 'end') { const L = it.flights && it.flights[it.flights.length - 1]; txt = L && L.to && !isAbroad(L.to) ? '落地' : '下班'; sub = L && txt === '落地' ? hhmm(L.arr) : hhmm(it.e); }
   return `<span class="ev k-${it.kind} r-${role}">${txt ? esc(txt) : '&nbsp;'}${sub ? `<small class="num">${esc(sub)}</small>` : ''}</span>`;
 }
@@ -1307,6 +1316,12 @@ function calHtml(){
   return `<div class="cal">${cells.join('')}</div><div class="detail" id="detail" aria-live="polite">${detailHtml(map)}</div>`;
 }
 
+/* months filled in from screenshots: say that times are missing, and which days have no data at all */
+function noTimeNote(){
+  const d = Object.keys(dayMap0).filter(k => k.slice(0,6) === state.month && dayMap0[k].includes('?')).sort(), nt = items().some(it => it.noTime);
+  if (!nt && !d.length) return '';
+  return `<div class="sync-note" style="margin:0 0 12px">${nt ? '這個月依 eCrew 截圖補上，只有日期和航班，沒有時間。' : ''}${d.length ? `${esc(mdw(d[0]))}到${esc(mdw(d[d.length - 1]))}還沒有資料。` : ''}</div>`;
+}
 function setView(v){ state.view = v; store.set('roster.view', v); render(); }
 
 function renderSyncNote(){
@@ -1329,13 +1344,13 @@ function render(anim = true){
   const list = items();
   if (!list.length && state.view !== 'cal') { $('view').innerHTML = `<p class="empty">這個月沒有班</p>`; return; }
   if (state.view === 'text') { $('view').innerHTML = `<pre id="txt">${text().split('\n').map(l => l.startsWith('　') ? esc(l) : `<b>${esc(l)}</b>`).join('\n')}</pre><button class="copy2" id="copy2">複製這份班表</button>`; return; }
-  if (state.view === 'cal') { pickSel(); $('view').innerHTML = calHtml(); return; }
+  if (state.view === 'cal') { pickSel(); $('view').innerHTML = noTimeNote() + calHtml(); return; }
   const rows = [...list.map(it => ({k: it.s || it.e, it})), ...offBlocks(state.month).map(b => ({k: b.s + 'T0000', b}))].sort((a, b) => a.k < b.k ? -1 : 1);
   const nowS = nowTPE(), isPast = r => r.it ? (r.it.e || r.it.s) < nowS : r.b.e < nowS.slice(0,8);
   const nPast = state.month === nowS.slice(0,6) ? rows.filter(isPast).length : 0;
   const shown = nPast && !state.showPast ? rows.filter(r => !isPast(r)) : rows;
   const btn = nPast ? `<button class="pastbtn" id="showPast" aria-expanded="${!!state.showPast}">${state.showPast ? '收起已結束的班' : `顯示這個月已結束的 ${nPast} 筆`}</button>` : '';
-  $('view').innerHTML = btn + (shown.length ? `<ol>${shown.map((r, i) => r.it ? rowHtml(r.it, i) : offRowHtml(r.b, i)).join('')}</ol>` : '<p class="empty">這個月的班都結束了</p>');
+  $('view').innerHTML = noTimeNote() + btn + (shown.length ? `<ol>${shown.map((r, i) => r.it ? rowHtml(r.it, i) : offRowHtml(r.b, i)).join('')}</ol>` : '<p class="empty">這個月的班都結束了</p>');
 }
 
 /* where the roster comes from: the Apps Script web app below answers only when the secret key from the
