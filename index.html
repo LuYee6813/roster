@@ -546,7 +546,10 @@ function parseIcs(raw){
     const q=/X-ROSTER-NOTIME/.test(b)?1:/X-ROSTER-EST/.test(b)?2:0;
     out.push(q?[S,E,name,legs,q]:[S,E,name,legs]);
   }
-  return {ev:out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),days};
+  /* a worked-out duty gives way when the calendar has the real one: same flight, same airport, within 3 days */
+  const dn=x=>Date.UTC(+x.slice(0,4),+x.slice(4,6)-1,+x.slice(6,8))/864e5,real=out.filter(e=>!e[4]).flatMap(e=>e[3]);
+  const ev=out.filter(e=>e[4]!==2||!e[3].some(l=>real.some(r=>r.no===l.no&&r.from===l.from&&Math.abs(dn(r.dep)-dn(l.dep))<3)));
+  return {ev:ev.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),days};
 }
 
 const CITY={HKG:'香港',MFM:'澳門',SGN:'新山（胡志明）',HAN:'河內',DAD:'峴港',PNH:'金邊',HND:'羽田',NRT:'成田',KIX:'關西（大阪）',NGO:'名古屋',FUK:'福岡',KMJ:'熊本',KOJ:'鹿兒島',OKA:'沖繩',ISG:'石垣',HIJ:'廣島',OKJ:'岡山',TAK:'高松',MYJ:'松山（愛媛）',UKB:'神戶',KKJ:'北九州',TOY:'富山',KMQ:'小松',SDJ:'仙台',CTS:'札幌',HKD:'函館',ICN:'仁川（首爾）',GMP:'金浦（首爾）',PUS:'釜山',CJU:'濟州',PEK:'北京',PKX:'北京大興',PVG:'浦東（上海）',SHA:'虹橋（上海）',CAN:'廣州',SZX:'深圳',XMN:'廈門',CTU:'成都',TFU:'成都天府',CKG:'重慶',HGH:'杭州',NKG:'南京',WUH:'武漢',XIY:'西安',SIN:'新加坡',KUL:'吉隆坡',PEN:'檳城',BKK:'曼谷',CNX:'清邁',HKT:'普吉島',MNL:'馬尼拉',CEB:'宿霧',CRK:'克拉克',CGK:'雅加達',DPS:'峇里島',SUB:'泗水',RGN:'仰光',DEL:'德里',GUM:'關島',ROR:'帛琉',SPN:'塞班',SYD:'雪梨',MEL:'墨爾本',BNE:'布里斯本',PER:'伯斯',AKL:'奧克蘭',LAX:'洛杉磯',ONT:'安大略（洛杉磯）',SFO:'舊金山',SEA:'西雅圖',JFK:'紐約',PHX:'鳳凰城',HNL:'檀香山',YVR:'溫哥華',YYZ:'多倫多',ORD:'芝加哥',IAH:'休士頓',DFW:'達拉斯',ANC:'安克拉治',FRA:'法蘭克福',VIE:'維也納',PRG:'布拉格',AMS:'阿姆斯特丹',LHR:'倫敦',FCO:'羅馬',MXP:'米蘭',MUC:'慕尼黑',ZRH:'蘇黎世',CDG:'巴黎',KHH:'高雄',RMQ:'台中',TPE:'桃園',TSA:'松山'};
@@ -584,7 +587,7 @@ function build(events){
     i=j-1;
   }
   const q=new Map(events.filter(x=>x[4]).map(x=>[x[0],x[4]]));
-  if(q.size)for(const it of out){const k=q.get(it.s||it.e);if(k===1)it.noTime=true;else if(k)it.est=true;}
+  if(q.size)for(const it of out){const k=q.get(it.s||it.e);if(k===1)it.noTime=true;else if(k)it.est=true;else if(it.layover&&it.e&&events.some(x=>x[4]===2&&x[1]===it.e))it.estBack=true;}
   return out;
 }
 
@@ -743,7 +746,7 @@ function textBlock(it){
     return `${z.md !== md(base) ? z.md + ' ' : ''}${z.hm} ${apName(l.from)}起飛${same ? '' : `（台灣 ${md(l.dep) !== z.md ? md(l.dep) + ' ' : ''}${hhmm(l.dep)}）`}`;
   };
   const fl = it.flights && it.flights.length ? it.flights.map(l => `\n　${fno(l)} ${depTxt(l)}`).join('') : '';
-  return `${head}\n　${t}${fl}`;
+  return `${head}\n　${t}${fl}${it.estBack ? '\n　（回程為推算）' : ''}`;
 }
 
 const AIRLINE = {CI: '中華航空', AE: '華信航空'};
@@ -1363,6 +1366,7 @@ function rowHtml(it){
     it === nextIt ? dutyTag(it) : '',
     it.kind === 'train' ? '<span class="tag grey">不用飛</span>' : '',
     it.layover ? '<span class="tag">外站過夜</span>' : '',
+    it.estBack ? '<span class="tag grey">回程為推算</span>' : '',
     restWarn.has(it) ? '<span class="tag warn">休息可能偏短</span>' : ''
   ].join('');
   const restNote = r0 && !r0.short && r0.rest < 36 && it.kind !== 'train' ? `<span class="rest">報到前休息 ${fmtH(r0.rest)}</span>` : '';
