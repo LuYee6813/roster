@@ -542,8 +542,9 @@ function parseIcs(raw){
     const S=toTPE(s.v,s.p),E=toTPE(e.v,e.p),day=S.slice(0,8),d=g('DESCRIPTION');
     const legs=d?d.v.split('\\n').map(x=>/^\s*([A-Z]{2})?(\d{1,4})\s*-\s*([A-Z]{3})\s*\((\d{4})(⁺([¹²³]))?[^)]*\)\s*-\s*([A-Z]{3})\s*\((\d{4})(⁺([¹²³]))?/.exec(x)).filter(Boolean)
       .map(m=>({al:m[1]||'CI',no:m[2],from:m[3],dep:addDays(day,SUP[m[6]]||0)+'T'+m[4],to:m[7],arr:addDays(day,SUP[m[10]]||0)+'T'+m[8]})):[];
-    /* back-filled from screenshots: date and flights are right, times are only for sorting */
-    out.push(/X-ROSTER-NOTIME/.test(b)?[S,E,name,legs,1]:[S,E,name,legs]);
+    /* back-filled from screenshots: 1 = times unknown (only for sorting), 2 = times worked out from the timetable and her report rule */
+    const q=/X-ROSTER-NOTIME/.test(b)?1:/X-ROSTER-EST/.test(b)?2:0;
+    out.push(q?[S,E,name,legs,q]:[S,E,name,legs]);
   }
   return {ev:out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),days};
 }
@@ -582,8 +583,8 @@ function build(events){
     out.push({s:x.s,e:end,kind:'flight',codes,layover:true,flights});
     i=j-1;
   }
-  const nt=new Set(events.filter(x=>x[4]).map(x=>x[0]));
-  if(nt.size)for(const it of out)if(nt.has(it.s||it.e))it.noTime=true;
+  const q=new Map(events.filter(x=>x[4]).map(x=>[x[0],x[4]]));
+  if(q.size)for(const it of out){const k=q.get(it.s||it.e);if(k===1)it.noTime=true;else if(k)it.est=true;}
   return out;
 }
 
@@ -1072,15 +1073,13 @@ const offBlocks = m => offBlocksAll().filter(b => b.s.slice(0,6) === m || b.e.sl
 const hmDur = ms => `${Math.round(ms / 36e5)}h`;
 function monthStats(m){
   let legs = 0, block = 0, duty = 0, nights = 0;
-  let noTime = false;
   for (const [s, e, , lg, nt] of rawEv) {
-    if (nt && s.slice(0,6) === m) noTime = true;
-    if (s.slice(0,6) === m) duty += tpeMs(e) - tpeMs(s);
+    if (s.slice(0,6) === m && nt !== 1) duty += tpeMs(e) - tpeMs(s);
     for (const l of (lg || [])) if (l.dep.slice(0,6) === m && !(BASE.has(l.from) && BASE.has(l.to))) { legs++; block += tpeMs(l.arr) - tpeMs(l.dep); }
   }
   for (const it of all) if (it.layover && it.s && it.e && it.s.slice(0,6) === m) nights += Math.round((dayMs(it.e.slice(0,8)) - dayMs(it.s.slice(0,8))) / 864e5);
   const off = Object.keys(dayMap0).filter(d => d.slice(0,6) === m && isOff(d)).length;
-  return {legs, block, duty, nights, off, noTime};
+  return {legs, block, duty, nights, off};
 }
 function renderStats(){
   const box = $('stats');
@@ -1088,7 +1087,7 @@ function renderStats(){
   const st = monthStats(state.month);
   const trips = all.filter(it => it.kind === 'flight' && monthKey(it) === state.month).length;
   $('legsNote').textContent = `這個月共 ${st.legs} 個航段（起飛到落地算一段）。`;
-  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', hmDur(st.block)], ...(st.noTime ? [] : [['執勤時數', hmDur(st.duty)]]), ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
+  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', hmDur(st.block)], ['執勤時數', hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
     .map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
 }
 
@@ -1370,7 +1369,7 @@ function rowHtml(it){
   const segs = multi ? `<ul class="segs">${ds.map((d, i) => segLine(d, i, ds.length)).join('')}</ul>` : '';
   const base = (it.s || it.e).slice(0,8);
   const fl = !multi && it.flights && it.flights.length ? `<ul class="segs">${it.flights.map((l, i, A) => legLine(l, i, A.length, base)).join('')}</ul>` : '';
-  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}<small class="wdy">週${WD[new Date(dayMs((it.s || it.e).slice(0,8))).getUTCDay()]}</small></div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
+  return `<li class="row${past ? ' past' : ''}${it === nextIt ? ' nx' : ''}"><div class="d num">${esc(md(it.s || it.e))}<small class="wdy">週${WD[new Date(dayMs((it.s || it.e).slice(0,8))).getUTCDay()]}</small></div><div><div class="c">${esc(label(it))}${tags}</div><div class="t">${spanLine(it)}${restNote}${it.kind === 'flight' && it.flights.length ? `<span class="rest">飛行 ${esc(airTime(it))}</span>` : ''}</div>${fl}${segs}${restWarn.has(it) ? `<div class="warnline">${esc(restWarn.get(it))}</div>` : ''}${past ? '' : wxLine(it)}</div></li>`;
 }
 
 function offRowHtml(b, i){
@@ -1436,9 +1435,9 @@ function calHtml(){
 
 /* months filled in from screenshots: say that times are missing, and which days have no data at all */
 function noTimeNote(){
-  const d = Object.keys(dayMap0).filter(k => k.slice(0,6) === state.month && dayMap0[k].includes('?')).sort(), nt = items().some(it => it.noTime);
-  if (!nt && !d.length) return '';
-  return `<div class="sync-note" style="margin:0 0 12px">${nt ? '這個月依 eCrew 截圖補上，沒有報到時間。飛行時間照當時的時刻表計算。' : ''}${d.length ? `${esc(mdw(d[0]))}到${esc(mdw(d[d.length - 1]))}還沒有資料。` : ''}</div>`;
+  const d = Object.keys(dayMap0).filter(k => k.slice(0,6) === state.month && dayMap0[k].includes('?')).sort(), nt = items().some(it => it.noTime), est = items().some(it => it.est);
+  if (!nt && !est && !d.length) return '';
+  return `<div class="sync-note" style="margin:0 0 12px">${est ? '這個月依 eCrew 截圖補上。起降時間照當時的時刻表，報到和下班時間是推算的。' : ''}${nt ? '上課和待命沒有時間，不算進執勤時數。' : ''}${d.length ? `${esc(mdw(d[0]))}到${esc(mdw(d[d.length - 1]))}還沒有資料。` : ''}</div>`;
 }
 function setView(v){ state.view = v; store.set('roster.view', v); render(); }
 
