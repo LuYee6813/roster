@@ -74,7 +74,7 @@ h1 span{color:inherit}
 .months .pill{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:0;background:none;color:var(--mute);font-size:15px;font-weight:700;box-shadow:inset 0 -3px 0 transparent}
 .months .pill[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--rose)}
 .pill{min-height:44px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
-main{padding:16px 0 48px}
+main.wrap{padding-top:16px;padding-bottom:48px}
 
 /* change notice */
 .changes{grid-column:1/-1;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--ground);border-left:4px solid var(--rose)}
@@ -91,6 +91,7 @@ main{padding:16px 0 48px}
 .clock b{display:block;font:600 42px/1 var(--fig);letter-spacing:.01em}
 .clock span{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.7)}
 .journey{position:relative;margin:24px 2px 0;padding-bottom:62px}
+.journey:has(.lt){padding-bottom:78px}
 .jn-track{position:relative;height:30px}
 .jn-track::before{content:'';position:absolute;left:0;right:0;top:14px;border-top:2px dashed rgba(255,255,255,.3)}
 .jn-done{position:absolute;left:0;top:14px;height:2px;width:calc(var(--p)*100%);background:var(--roseN)}
@@ -112,17 +113,18 @@ main{padding:16px 0 48px}
 .wk{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
 .wk-h{margin:0 0 8px;font-size:12px;color:rgba(255,255,255,.66)}
 .wk-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.wk-l li{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:86px;padding:7px 0 6px;border-radius:10px;background:rgba(255,255,255,.08);text-align:center;font-size:12px;line-height:1.25}
+.wk-l li{display:grid}
+.wk-l button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:86px;padding:7px 0 6px;border:0;color:inherit;border-radius:10px;background:rgba(255,255,255,.08);text-align:center;font-size:12px;line-height:1.25}
 .wk-w{color:rgba(255,255,255,.66)}
 .wk-l .we .wk-w,.wk-l .today .wk-w{color:#fff;font-weight:700}
 .wk-l b{font:600 19px/1.15 var(--fig)}
 .wk-n{font-weight:700;overflow-wrap:anywhere}
 .wk-t{font-size:13px;color:rgba(255,255,255,.8)}
-.wk-off{background:rgba(126,226,173,.16)!important}
+.wk-off button{background:rgba(126,226,173,.16)!important}
 .wk-off .wk-n{color:#7ee2ad;font-size:15px}
 .wk-fly .wk-n,.wk-back .wk-n{color:var(--roseN)}
 .wk-none .wk-n{color:rgba(255,255,255,.5)}
-.wk-l .today{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.wk-l .today button{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
 .now .wxk{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:12px;color:rgba(255,255,255,.66)}
 .wxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px;margin-top:6px}
 .wxd{display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:8px;align-items:center}
@@ -222,7 +224,7 @@ main{padding:16px 0 48px}
 .copy{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:22px;background:var(--rose);color:light-dark(#fff,#1f1424);font-size:14px;font-weight:700;white-space:nowrap}
 .copy.ok{background:var(--ink);color:var(--bg)}
 .copy[disabled]{opacity:.5}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:2px 0 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:2px 0 6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stat{padding:10px 4px 9px 10px;background:none}
 .stat:first-child{padding-left:0}
 .stat+.stat{border-left:1px solid var(--line)}
@@ -235,7 +237,7 @@ li.row.nx::before{content:'';position:absolute;left:-10px;top:16px;bottom:16px;w
 .d{font:600 30px/1 var(--fig);white-space:nowrap;letter-spacing:.01em}
 .d .wdy{display:block;margin-top:5px;font:700 13px/1.2 "Noto Sans TC",sans-serif;color:var(--mute);letter-spacing:0}
 .c{font-size:18px;font-weight:700;line-height:1.3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.t{font-size:15px;color:var(--mute);white-space:nowrap;margin-top:4px}
+.t{font-size:15px;color:var(--mute);margin-top:4px}
 .t b{color:var(--ink);font:600 19px/1.2 var(--fig);letter-spacing:.02em}
 .t .k,.segs .k{font-size:13px;color:var(--mute);margin-right:3px}
 .tz{font-size:12px;font-weight:500;color:var(--mute);margin-left:2px}
@@ -269,7 +271,7 @@ li.row.off .t{white-space:normal}
 .stats-help{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:var(--ground);font-size:13px;line-height:1.65;color:var(--mute)}
 .stats-help b{color:var(--ink)}
 .copy2{display:block;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--rose);color:light-dark(#fff,#1f1424);font-size:16px;font-weight:700}
-.ptr{position:fixed;left:50%;top:10px;z-index:30;transform:translate(-50%,-70px);padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;transition:transform .15s;pointer-events:none}
+.ptr{position:fixed;left:50%;top:10px;z-index:30;transform:translate(-50%,-160px);padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;transition:transform .15s;pointer-events:none}
 .ptr.on{transform:translate(-50%,0)}
 .lb.est{fill:var(--mute);font-weight:500}
 .pastbtn{width:100%;min-height:44px;margin:4px 0 2px;border:0;border-radius:12px;background:var(--ground);color:var(--mute);font-size:14px;font-weight:700}
@@ -317,6 +319,22 @@ pre{margin:8px 0 0;padding:18px;border-radius:16px;background:var(--ground);font
 .ics-act .pill{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
 .ics-act .pri{background:var(--rose);border-color:var(--rose);color:light-dark(#fff,#1f1424)}
 .icsbox code{display:block;margin-top:8px;font-size:12px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.icsbox summary{min-height:44px;margin:-8px 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:15px;font-weight:700;list-style:none}
+.icsbox summary::-webkit-details-marker{display:none}
+.icsbox summary::after{content:'';width:9px;height:9px;margin-right:4px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.icsbox[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.icsbox[open] summary{margin-bottom:0}
+.icsbox summary:focus-visible{outline:3px solid var(--rose);outline-offset:2px;border-radius:8px}
+.leg.mini{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;color:var(--past)}
+.leg.mini .lg-no{font-size:19px;color:var(--past)}
+.leg.mini .st{margin-left:auto}
+.mstep{display:flex;align-items:center}
+.mstep button{display:none}
+.backnow{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active,.pill:active{opacity:.7}
+.help-btn{margin-top:6px}
 .foot{margin-top:10px;font-size:13px;color:var(--mute);line-height:1.7}
 .foot summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
 .foot summary::-webkit-details-marker{display:none}
@@ -327,20 +345,89 @@ pre{margin:8px 0 0;padding:18px;border-radius:16px;background:var(--ground);font
 /* phone tabs */
 .tabbar{display:none}
 @media(max-width:1023px){
-  .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 10px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-  .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;background:none;color:var(--mute);font-size:12px;font-weight:700}
+  :root{--top:env(safe-area-inset-top,0px);--tab:calc(54px + max(0px,env(safe-area-inset-bottom,0px) - 10px))}
+  .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--tab);padding:0 10px;align-items:start;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:54px;border:0;background:none;color:var(--mute);font-size:12px;line-height:1.3;font-weight:700}
   .tabbar svg{width:24px;height:24px}
   .tabbar button[aria-pressed=true]{color:var(--rose)}
   .tabbar button[aria-pressed=true]::before{content:'';position:absolute;top:-1px;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--rose)}
-  main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* .wrap sets padding too, so this needs both classes: without it the last block hides behind the tab bar */
+  main.wrap{padding-bottom:calc(var(--tab) + 24px)}
+  header{padding-top:calc(8px + var(--top));background:var(--bg)}
+  body:not([data-tab=now]) header{position:sticky;top:calc(-1*var(--hd,56px));z-index:10}
+  header.stuck .top,header.stuck .sub{visibility:hidden}
+  .ptr{top:calc(10px + var(--top))}
   body[data-tab=now] .col-right,body[data-tab=now] .mapcard,body[data-tab=now] .mbar{display:none}
   body[data-tab=roster] .col-left{display:none}
   body[data-tab=map] .now,body[data-tab=map] .monitor,body[data-tab=map] .col-right{display:none}
-  body[data-tab=map] .mapcard{margin-top:4px}
+  body[data-tab=map] .mapcard{margin-top:0}
   body[data-tab=map] .trips{display:grid}
+  .bar{position:static;padding:10px 0 8px;flex-wrap:nowrap}
+  .backnow:not([hidden]){display:block;position:fixed;right:16px;bottom:calc(var(--tab) + 12px);z-index:15;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(20,16,22,.28)}
+  body[data-tab=now] .backnow{display:none}
 }
-@media(max-width:600px){.wxs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}.wxd{grid-template-columns:1fr;justify-items:start}.wxd img{margin:-4px 0 -2px -4px}.map{aspect-ratio:16/10}.stat{padding-left:7px}.stat b{font-size:23px}.stat span{font-size:11px}}
-@media(max-width:380px){.ev{padding:3px 2px;margin:0 2px}.ev.r-start{margin-right:0}.ev.r-end{margin-left:0}.ev.r-mid{margin:0}.d{font-size:26px}li.row{grid-template-columns:3.6em minmax(0,1fr);gap:10px}.c{font-size:17px}.clock b{font-size:36px}.jn-lb b{font-size:26px}}
+@media(max-width:600px){
+  /* title row: logo and status on two short lines, refresh as an icon */
+  header>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+  header .top{display:contents}
+  .brand{gap:8px}
+  .logo{width:28px;height:28px;border-radius:8px}
+  h1{font-size:18px}
+  header .sub{grid-row:2;grid-column:1;margin:1px 0 6px;font-size:12px;line-height:1.4}
+  .refresh{grid-row:1/3;grid-column:2;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  .refresh svg{width:20px;height:20px}
+  #refreshTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .mbar{grid-column:1/-1;margin-top:0;gap:6px}
+  body[data-tab=now] main.wrap{padding-top:12px}
+  main.wrap{padding-top:8px}
+  /* now panel */
+  .now{padding:18px 16px 14px;border-radius:22px}
+  .journey{margin-top:18px;padding-bottom:60px}
+  .journey:has(.lt){padding-bottom:74px}
+  .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;margin-top:12px;padding-top:12px}
+  .facts dd{font-size:15px}
+  .facts dd .num{font-size:19px}
+  .facts .tz{display:block;margin:0;font-size:12px}
+  .wk,.now .wxk{margin-top:12px;padding-top:12px}
+  .wk-l button{min-height:92px}
+  .wxs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px}
+  .wxd{grid-template-columns:32px minmax(0,1fr);column-gap:5px;align-items:start}
+  .wxd img{width:38px;height:38px;margin:-2px -4px}
+  .wxd .d1{font-size:12px;line-height:1.35}
+  .wxd .d3{font-size:19px}
+  .wxd .d3 small{font-size:14px}
+  .monitor,.mapcard{margin-top:22px}
+  /* roster */
+  .mstep{margin-left:-10px}
+  .mstep button{display:grid;place-items:center;width:40px;height:44px;border:0;background:none;color:var(--ink)}
+  .mstep button[disabled]{opacity:.25}
+  .mstep svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .title{font-size:19px;letter-spacing:0;white-space:nowrap}
+  .bar .seg button{padding:0 11px}
+  .bar .copy{display:none}
+  .stat{padding:8px 2px 7px 8px}
+  .stat b{font-size:23px}
+  li.row{grid-template-columns:3.9em minmax(0,1fr);gap:10px;padding:13px 0}
+  li.row.nx::before{top:13px;bottom:13px}
+  .d{font-size:27px}
+  li.row.off{padding:9px 0;align-items:center}
+  li.row.off .d{font-size:22px;display:flex;align-items:baseline;gap:5px}
+  li.row.off .d .wdy{margin:0;font-size:12px}
+  li.row.off>div:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+  li.row.off .c{font-size:15px}
+  li.row.off .t{margin:0;font-size:13px}
+  .icsbox{margin-top:12px}
+  /* map */
+  .map{aspect-ratio:5/4}
+  .wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}
+  .wx .wxk2{grid-column:1/-1}
+  .wxc{grid-template-columns:26px minmax(0,1fr);column-gap:5px}
+  .wxc .ico{width:26px;height:26px}
+  .wxc .ico img{width:25px;height:25px}
+  .map-foot{font-size:12px}
+  .recap-go{order:9;width:100%;margin:6px 0 0;justify-content:center;border-color:var(--rose);color:var(--rose)}
+}
+@media(max-width:380px){.title{font-size:18px}.mstep button{width:36px}.bar .seg button{padding:0 9px}.ev{padding:3px 2px;margin:0 2px}.ev.r-start{margin-right:0}.ev.r-end{margin-left:0}.ev.r-mid{margin:0}.d{font-size:26px}.c{font-size:17px}.clock b{font-size:36px}.jn-lb b{font-size:26px}}
 @media(min-width:1024px){
   main.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(400px,1fr);gap:0 40px;align-items:start;padding-top:20px;padding-bottom:24px}
   .bar{padding-top:0}
@@ -377,8 +464,8 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
 <main class="wrap layout">
   <section class="changes" id="changes" role="status" hidden></section>
   <div class="col-left">
-    <section class="now" id="now" aria-live="polite" hidden></section>
-    <section class="monitor" id="monitor" aria-live="polite" hidden></section>
+    <section class="now" id="now" hidden></section>
+    <section class="monitor" id="monitor" hidden></section>
     <section class="mapcard" aria-labelledby="mapTitle">
       <div class="map-head"><h2 id="mapTitle">航線地圖</h2><span class="map-sub" id="mapSub"></span><a class="pill recap-go" href="recap.html">看飛行回顧</a></div>
       <div class="map" id="map"><p class="map-msg">地圖載入中…</p></div>
@@ -390,7 +477,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
   <div class="col-right">
   <div class="sync-note" id="syncNote" hidden></div>
   <div class="bar">
-    <h2 class="title" id="title">班表</h2>
+    <div class="mstep"><button id="prevM" aria-label="上一個月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><h2 class="title" id="title">班表</h2><button id="nextM" aria-label="下一個月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
     <div class="bar-r">
       <div class="seg" role="group" aria-label="顯示方式">
         <button id="vList" aria-pressed="true">清單</button>
@@ -401,10 +488,10 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
     </div>
   </div>
   <div class="stats" id="stats"></div>
+  <div id="view"><p class="empty">讀取班表中…</p></div>
   <button class="help-btn" id="statsHelpBtn" aria-expanded="false" aria-controls="statsHelp">這些數字怎麼算</button>
   <p class="stats-help" id="statsHelp" hidden><b>飛行趟數</b>：從台灣出發、回到台灣算一趟，跟地圖上的趟數一樣。<span id="legsNote"></span><b>表訂飛時</b>：班表上每段起飛到落地的時間加總。<b>執勤時數</b>：每次報到到下班的時間加總。<b>外站過夜</b>：在國外過夜的晚數。<b>休假</b>：休假、排休、年假等天數。</p>
-  <div id="view"><p class="empty">讀取班表中…</p></div>
-  <div class="icsbox"><b>訂閱到手機日曆</b><p>點一下就能把班表加到手機日曆，之後會自動同步（含航班號和休假）。手機日曆會用你所在地的時間顯示。</p><div class="ics-act"><a class="pill pri" id="icsApple" href="#">加到 iPhone 行事曆</a><a class="pill" id="icsGoogle" href="#" target="_blank" rel="noopener">加到 Google 日曆</a><button class="pill" id="icsCopy">複製訂閱網址</button></div><p class="warnnote">拿到這個網址的人都看得到班表，請只給信任的人。Google 日曆可能要等最多一天才更新。</p><code id="icsUrl" hidden></code></div>
+  <details class="icsbox"><summary>訂閱到手機日曆</summary><p>點一下就能把班表加到手機日曆，之後會自動同步（含航班號和休假）。手機日曆會用你所在地的時間顯示。</p><div class="ics-act"><a class="pill pri" id="icsApple" href="#">加到 iPhone 行事曆</a><a class="pill" id="icsGoogle" href="#" target="_blank" rel="noopener">加到 Google 日曆</a><button class="pill" id="icsCopy">複製訂閱網址</button></div><p class="warnnote">拿到這個網址的人都看得到班表，請只給信任的人。Google 日曆可能要等最多一天才更新。</p><code id="icsUrl" hidden></code></details>
   <details class="foot"><summary>資料來源與說明</summary>
     <p>時間都是台灣時間；每段勤務的時間是報到 → 下班。</p>
     <p>班表：iCloud「工作」日曆，每次打開或按「重新抓取」時讀取。</p>
@@ -419,6 +506,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
   <button data-tab="roster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3M8 17.2h6"/></svg>班表</button>
   <button data-tab="map" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg>地圖</button>
 </nav>
+<button class="backnow" id="backNow" hidden></button>
 <div class="ptr" id="ptr" aria-hidden="true">放開就重新抓取</div>
 <script>
 {
@@ -570,6 +658,7 @@ function monthIn(y){
   return ms.includes(cur) ? cur : cur < ms[0] ? ms[0] : ms[ms.length - 1];
 }
 function goMonth(k){ state.month = k; state.sel = null; state.showPast = false; renderMonths(); render(); resetCopy(); renderMap(); renderStats(); }
+function stepMonth(n){ const k = months[months.indexOf(state.month) + n]; if (k) goMonth(k); }
 function renderMonths(){
   const y = (state.month || '').slice(0,4), ys = [...new Set(months.map(k => k.slice(0,4)))];
   if (y) lastOf[y] = state.month;
@@ -779,7 +868,7 @@ function renderMonitor(){
     : hot ? `${when}越接近起降更新越頻繁，最快 20 分鐘一次。`
     : `${when}即時狀態從起飛前 3 小時、降落前 6 小時開始更新；在那之前顯示表訂時間。`;
   box.innerHTML = `<div class="mon-head"><h2>航班動態</h2>${dutyTag(it)}</div><p class="mon-sub">${esc(mdw(it.s || it.e))}${esc(label(it))}</p>`
-    + `<div class="legs">${it.flights.map(legCard).join('')}</div><p class="mon-upd">${upd}</p>`;
+    + `<div class="legs">${it.flights.map(l => tpeMs(l.arr) < Date.now() && it.flights.some(x => tpeMs(x.arr) >= Date.now()) ? `<div class="leg mini"><span class="lg-no num">${esc(fno(l))}</span><span>${esc(apName(l.from))} → ${esc(apName(l.to))}</span><span class="st st-none">${legSide(l) === 'A' && (fidsOf(l) || {}).act ? '已落地' : '應已落地'}</span></div>` : legCard(l)).join('')}</div><p class="mon-upd">${upd}</p>`;
 }
 
 /* read the TDX airport boards straight from the browser, only for this roster's flights */
@@ -892,6 +981,16 @@ function renderMap(){
   if (mapErr || !land || !W || !H) { box.innerHTML = `<p class="map-msg">${esc(mapErr || '地圖載入中…')}</p>`; return; }
   const ext = [[-29.9, -47], [329.9, -47], [-29.9, 0], [329.9, 0], [-29.9, 71], [329.9, 71]];
   const proj = d3.geoNaturalEarth1().rotate([-150, 0]).fitExtent([[10, 10], [W - 10, H - 10]], {type: 'MultiPoint', coordinates: ext});
+  if (W < 600) {
+    const pts = [AP.TPE];
+    for (const it of focus && !items.includes(focus) ? [...items, focus] : items) for (const l of it.flights || []) if (AP[l.from] && AP[l.to]) { const ip = d3.geoInterpolate(AP[l.from], AP[l.to]); for (let i = 0; i <= 12; i++) pts.push(ip(i / 12)); }
+    if (pts.length > 1) {
+      const k0 = proj.scale();
+      proj.fitExtent([[44, 34], [W - 44, H - 34]], {type: 'MultiPoint', coordinates: pts});
+      const k = Math.max(k0, Math.min(proj.scale(), k0 * 4.5));
+      if (k !== proj.scale()) { const xy = pts.map(p => proj(p)), cx = (Math.min(...xy.map(p => p[0])) + Math.max(...xy.map(p => p[0]))) / 2, cy = (Math.min(...xy.map(p => p[1])) + Math.max(...xy.map(p => p[1]))) / 2, c = proj.invert([cx, cy]); proj.scale(k); const q = proj(c), tr = proj.translate(); proj.translate([tr[0] + W / 2 - q[0], tr[1] + H / 2 - q[1]]); }
+    }
+  }
   const path = d3.geoPath(proj);
   mapProj = proj;
   const routes = new Map(), dests = new Map();
@@ -921,7 +1020,7 @@ function renderMap(){
   for (const [c] of order) { const p = proj(AP[c]); placed.push({x: p[0] - 6, y: p[1] - 6, w: 12, h: 12}); }
   for (const [c, d] of order) {
     const p = proj(AP[c]), name = cityShort(c), fs = d.f ? 14 : 12, w = name.length * fs + 2, h = fs + 2;
-    marks += `<g class="mk${d.f ? ' f' : ''}" data-c="${esc(c)}" tabindex="0" role="button" aria-label="${esc(city(c))}"><circle class="hit" cx="${f1(p[0])}" cy="${f1(p[1])}" r="14"/><circle class="dot" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${d.f ? 6 : 4.5}"/></g>`;
+    marks += `<g class="mk${d.f ? ' f' : ''}" data-c="${esc(c)}" tabindex="0" role="button" aria-label="${esc(city(c))}"><circle class="hit" cx="${f1(p[0])}" cy="${f1(p[1])}" r="20"/><circle class="dot" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${d.f ? 6 : 4.5}"/></g>`;
     const cands = [[p[0] + 9, p[1] - h / 2], [p[0] - 9 - w, p[1] - h / 2], [p[0] - w / 2, p[1] - 9 - h], [p[0] - w / 2, p[1] + 9]];
     const pos = cands.find(([x, y]) => fits(x, y, w, h)) || (d.f ? cands[0] : null);
     if (pos) { placed.push({x: pos[0], y: pos[1], w, h}); labels += `<text class="lb${d.f ? ' f' : ''}" x="${f1(pos[0])}" y="${f1(pos[1] + fs - 1)}" font-size="${fs}">${esc(name)}</text>`; }
@@ -989,7 +1088,7 @@ function renderStats(){
   const st = monthStats(state.month);
   const trips = all.filter(it => it.kind === 'flight' && monthKey(it) === state.month).length;
   $('legsNote').textContent = `這個月共 ${st.legs} 個航段（起飛到落地算一段）。`;
-  box.innerHTML = [['飛行趟數', `${trips} 趟`], ['表訂飛時', st.noTime ? '—' : hmDur(st.block)], ['執勤時數', st.noTime ? '—' : hmDur(st.duty)], ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
+  box.innerHTML = [['飛行趟數', `${trips} 趟`], ...(st.noTime ? [] : [['表訂飛時', hmDur(st.block)], ['執勤時數', hmDur(st.duty)]]), ['外站過夜', `${st.nights} 晚`], ['休假', `${st.off} 天`]]
     .map(([k, v]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
 }
 
@@ -1166,13 +1265,14 @@ function renderNow(){
     const nx = all.find(x => x.s && x.s > nowS);
     if (nx) {
       clk = clockHtml('下一班', md(nx.s), `${esc(hhmm(nx.s))} 報到，台灣時間`);
-      facts.push(fact('下一個勤務', esc(label(nx))), fact('距離報到', esc(durText(tpeMs(nx.s) - nowMs)), true));
+      if (nx.kind !== 'flight') facts.push(fact('下一個勤務', esc(label(nx))));
+      facts.push(fact('距離報到', esc(durText(tpeMs(nx.s) - nowMs)), true));
       const r0 = restInfo.get(nx.s);
       if (r0) facts.push(fact('報到前休息', `${esc(fmtH(r0.rest))}${r0.short ? '<span class="tw">可能偏短（估算）</span>' : ''}`));
-      if (nx.kind === 'flight') { trip = nx.flights; wc = nx.codes.find(c => AP[c]) || null; wItem = nx; const f0 = nx.flights[0]; if (f0) facts.splice(1, 0, fact(`${fno(f0)} 起飛`, factAt(f0.dep, f0.from))); }
+      if (nx.kind === 'flight') { trip = nx.flights; wc = nx.codes.find(c => AP[c]) || null; wItem = nx; const f0 = nx.flights[0]; if (f0) facts.unshift(fact(`${fno(f0)} 起飛`, factAt(f0.dep, f0.from))); }
     } else facts.push(fact('下一個勤務', '班表裡還沒有'));
     const nb = blocks.find(b => b.s > today && (!cb || b.s > cb.e));
-    if (nb) facts.push(fact('下次休假', `${esc(mdw(nb.s))}起 ${numTxt(String(nb.n))} 天`));
+    if (nb && dayMs(nb.s) - dayMs(today) > 6 * 864e5) facts.push(fact('下次休假', `${esc(mdw(nb.s))}起 ${numTxt(String(nb.n))} 天`));
   }
   let wxHtml = '';
   if (wc && wx[wc]) {
@@ -1205,7 +1305,7 @@ function weekHtml(){
       else { cls = it.kind === 'flight' ? 'fly' : 'duty'; name = where; a = it.s ? hhmm(it.s) : ''; if (role === 'single' && it.e) b = hhmm(it.e); }
     } else if (isOff(k)) { cls = 'off'; name = '休'; }
     const lbl = `${md(k)}（${WD[w]}）${name || '沒有排班'}${a ? ' ' + a : ''}${b ? ' 到 ' + b : ''}`;
-    cells.push(`<li class="wk-${cls}${i === 0 ? ' today' : ''}${w === 0 || w === 6 ? ' we' : ''}" aria-label="${esc(lbl)}"><span class="wk-w" aria-hidden="true">${i === 0 ? '今天' : WD[w]}</span><b class="num" aria-hidden="true">${+k.slice(6,8)}</b><span class="wk-n" aria-hidden="true">${esc(name || '—')}</span>${a ? `<span class="num wk-t" aria-hidden="true">${esc(a)}</span>` : ''}${b ? `<span class="num wk-t" aria-hidden="true">–${esc(b)}</span>` : ''}</li>`);
+    cells.push(`<li class="wk-${cls}${i === 0 ? ' today' : ''}${w === 0 || w === 6 ? ' we' : ''}" ><button data-k="${k}" aria-label="${esc(lbl)}，看當天的班"><span class="wk-w" aria-hidden="true">${i === 0 ? '今天' : WD[w]}</span><b class="num" aria-hidden="true">${+k.slice(6,8)}</b><span class="wk-n" aria-hidden="true">${esc(name || '—')}</span>${a ? `<span class="num wk-t" aria-hidden="true">${esc(a)}</span>` : ''}${b ? `<span class="num wk-t" aria-hidden="true">–${esc(b)}</span>` : ''}</button></li>`);
   }
   return `<div class="wk"><p class="wk-h">接下來 7 天，台灣時間</p><ol class="wk-l">${cells.join('')}</ol></div>`;
 }
@@ -1277,7 +1377,7 @@ function offRowHtml(b, i){
   let weekend = false;
   for (let t = dayMs(b.s); t <= dayMs(b.e); t += 864e5) { const w = new Date(t).getUTCDay(); if (w === 0 || w === 6) weekend = true; }
   const names = [...new Set(b.days.flatMap(d => (dayMap0[d] || []).filter(c => c in OFFN).map(c => OFFN[c])))].join('、');
-  return `<li class="row off${past ? ' past' : ''}"><div class="d num">${esc(md(b.s))}<small class="wdy">週${WD[new Date(dayMs(b.s)).getUTCDay()]}</small></div><div><div class="c">休假 ${b.n} 天${weekend ? '<span class="tag ok">含週末</span>' : ''}</div><div class="t">${esc(b.n > 1 ? `${mdw(b.s)} → ${mdw(b.e)}` : mdw(b.s))}・${esc(names)}</div></div></li>`;
+  return `<li class="row off${past ? ' past' : ''}"><div class="d num">${esc(md(b.s))}<small class="wdy">週${WD[new Date(dayMs(b.s)).getUTCDay()]}</small></div><div><div class="c">休假 ${b.n} 天${weekend ? '<span class="tag ok">含週末</span>' : ''}</div><div class="t">${b.n > 1 ? `到 ${esc(mdw(b.e))}・` : ''}${esc(names)}</div></div></li>`;
 }
 
 function dayMap(){
@@ -1358,6 +1458,9 @@ function render(anim = true){
   renderSyncNote();
   if (!state.month) { $('title').textContent = '班表'; $('view').innerHTML = `<p class="empty">${state.loading ? '讀取班表中…' : state.error ? '班表還沒載入：' + esc(state.error === 'no key' ? '網址少了金鑰' : state.error) : '目前沒有班表資料'}</p>`; return; }
   $('title').textContent = `${mLabel(state.month)}班表`;
+  const mi = months.indexOf(state.month), home = nowTPE().slice(0,6);
+  $('prevM').disabled = mi <= 0; $('nextM').disabled = mi >= months.length - 1;
+  $('backNow').hidden = state.month === home || !months.includes(home); $('backNow').textContent = `回到 ${+home.slice(4)} 月`;
   const list = items();
   if (!list.length && state.view !== 'cal') { $('view').innerHTML = `<p class="empty">這個月沒有班</p>`; return; }
   if (state.view === 'text') { $('view').innerHTML = `<pre id="txt">${text().split('\n').map(l => l.startsWith('　') ? esc(l) : `<b>${esc(l)}</b>`).join('\n')}</pre><button class="copy2" id="copy2">複製這份班表</button>`; return; }
@@ -1458,15 +1561,37 @@ $('view').addEventListener('click', e => {
 });
 
 const TABS = ['now', 'roster', 'map'];
+/* phone: the month bar stays on top while the title row scrolls away; each tab remembers its scroll position */
+const tabY = {}, hdr = document.querySelector('header'), mbar = document.querySelector('.mbar');
+function fitHeader(){ if (mbar.offsetParent) hdr.style.setProperty('--hd', `${mbar.offsetTop - parseFloat(getComputedStyle(hdr).paddingTop)}px`); onScroll(); }
+function onScroll(){ hdr.classList.toggle('stuck', !!mbar.offsetParent && scrollY > (parseFloat(hdr.style.getPropertyValue('--hd')) || 60) - 4); }
+addEventListener('scroll', onScroll, {passive: true});
+new ResizeObserver(fitHeader).observe(hdr);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const toTop = () => window.scrollTo({top: 0, behavior: calm.matches ? 'auto' : 'smooth'});
 function setTab(t, scroll){
   if (!TABS.includes(t)) t = 'now';
   document.body.dataset.tab = t; store.set('roster.tab', t);
   for (const b of $('tabbar').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === t);
-  if (scroll) window.scrollTo(0, 0);
+  if (scroll) window.scrollTo(0, tabY[t] || 0);
+  fitHeader();
   if (t === 'map') requestAnimationFrame(renderMap);
   requestAnimationFrame(centerMonth);
 }
-$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab, true); });
+$('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'), cur = document.body.dataset.tab; if (!b) return;
+  if (b.dataset.tab !== cur) { tabY[cur] = scrollY; setTab(b.dataset.tab, true); return; }
+  const home = nowTPE().slice(0,6); if (cur !== 'now' && state.month !== home && months.includes(home)) goMonth(home);
+  toTop(); });
+$('prevM').addEventListener('click', () => stepMonth(-1));
+$('nextM').addEventListener('click', () => stepMonth(1));
+$('backNow').addEventListener('click', () => { goMonth(nowTPE().slice(0,6)); toTop(); });
+/* a day in the 7-day strip opens that day in the calendar */
+$('now').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b || !months.includes(b.dataset.k.slice(0,6))) return;
+  if (document.body.dataset.tab === 'now') { tabY.now = scrollY; setTab('roster'); }
+  state.view = 'cal'; store.set('roster.view', 'cal'); goMonth(b.dataset.k.slice(0,6)); state.sel = b.dataset.k; render();
+  requestAnimationFrame(() => { const d = $('detail'); if (d) d.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); });
+});
 setTab(store.get('roster.tab', 'now'));
 
 document.addEventListener('click', e => { if (e.target.closest('[data-retry]')) { refresh(); refreshStatus(true); } });
@@ -1486,10 +1611,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-retry]')) 
     if (sx === null || !state.month) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-    const i = months.indexOf(state.month), j = dx < 0 ? i + 1 : i - 1;
-    if (j < 0 || j >= months.length) return;
-    state.month = months[j]; state.sel = null; state.showPast = false;
-    renderMonths(); render(); resetCopy(); renderMap(); renderStats();
+    stepMonth(dx < 0 ? 1 : -1);
   }, {passive: true});
 })();
 
