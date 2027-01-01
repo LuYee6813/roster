@@ -18,10 +18,13 @@ body{background:#150e1a;color:#f3ecf5;font-family:"Noto Sans TC","Noto Sans CJK 
 .stage{flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
 canvas{display:block;width:min(100cqw,calc(100cqh*9/16));height:auto;aspect-ratio:9/16;cursor:pointer}
 .ctl{flex:none;width:100%;max-width:620px;display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
-.ctl button,.ctl a,.ctl select{min-height:44px;min-width:44px;border:1.5px solid #4a3d52;border-radius:22px;background:#2a1d30;color:#f3ecf5;font:700 14px/1 inherit;font-family:inherit;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;cursor:pointer}
+.ctl button,.ctl a,.ctl select{min-height:44px;min-width:44px;border:1.5px solid #4a3d52;border-radius:22px;background:#2a1d30;color:#f3ecf5;font-family:inherit;font-size:14px;font-weight:700;line-height:1;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;cursor:pointer}
 .ctl .go{background:#ff6b9a;border-color:#ff6b9a;color:#1f1424;min-width:76px}
 .ctl input{flex:1;min-width:0;height:44px;accent-color:#ff6b9a}
 .ctl :focus-visible,canvas:focus-visible{outline:3px solid #7ab0ff;outline-offset:2px}
+.ctl .grow{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.ctl progress{display:block;width:100%;height:8px;margin-top:5px;accent-color:#ff6b9a}
+@media(max-width:480px){.ctl{gap:8px;padding-inline:10px}.ctl button,.ctl a,.ctl select{padding:0 12px}.ctl .go{min-width:60px}}
 .msg{max-width:22em;padding:24px;text-align:center;font-size:17px;line-height:1.7}
 .msg a{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:0 22px;border-radius:24px;background:#ff6b9a;color:#1f1424;font-weight:700;text-decoration:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -37,6 +40,12 @@ canvas{display:block;width:min(100cqw,calc(100cqh*9/16));height:auto;aspect-rati
   <button class="go" id="play">暫停</button>
   <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放位置">
   <select id="year" aria-label="年份" hidden></select>
+  <button id="dl">下載影片</button>
+</div>
+<div class="ctl" id="mk" hidden>
+  <div class="grow"><span id="mkMsg" role="status"></span><progress id="mkBar" max="100" value="0"></progress></div>
+  <button class="go" id="mkSave" hidden>儲存影片</button>
+  <button id="mkStop">取消</button>
 </div>
 <p class="sr" id="sum"></p>
 <script>
@@ -310,12 +319,65 @@ function render(t){
 
 /* ---------- player ---------- */
 const $ = id => document.getElementById(id), film = new URLSearchParams(location.search).has('film');
-let time = 0, playing = false, prev = 0;
-function size(){ const w = film ? W : clamp(round(cv.clientWidth * min(2, devicePixelRatio || 1)), 360, W), h = round(w * 16 / 9); if (cv.width !== w) { cv.width = gc.width = w; cv.height = gc.height = h; if (T) render(time); } }
+let time = 0, playing = false, prev = 0, making = false;
+function size(){ const w = film || making ? W : clamp(round(cv.clientWidth * min(2, devicePixelRatio || 1)), 360, W), h = round(w * 16 / 9); if (cv.width !== w) { cv.width = gc.width = w; cv.height = gc.height = h; if (T) render(time); } }
 function label(){ $('play').textContent = playing ? '暫停' : time >= T.dur - .05 ? '重播' : '播放'; }
 function tick(n){ if (!playing) return; time = min(T.dur, time + min(.1, (n - prev) / 1000)); prev = n; render(time); $('seek').value = time / T.dur * 1000; if (time >= T.dur) { playing = false; label(); } else requestAnimationFrame(tick); }
 function toggle(on = !playing){ if (on && time >= T.dur - .05) time = 0; playing = on; label(); if (on) { prev = performance.now(); requestAnimationFrame(tick); } }
 function use(all, y){ T = build(all, y); $('sum').textContent = `${T.span}：飛了 ${nf(T.km)} 公里，約繞地球 ${(T.km / LAP).toFixed(1)} 圈。${T.legs.length} 段航班，${T.nC} 個國家和地區，${T.nCity} 座城市。`; cv.setAttribute('aria-label', $('sum').textContent); time = 0; }
+/* ---------- save as video: every frame is drawn and encoded on this device, nothing is uploaded ---------- */
+const VFPS = 30, touch = matchMedia('(pointer: coarse)').matches;
+let clip = null, clipOf = null, stop = false;
+const script = src => new Promise((y, n) => { const s = document.createElement('script'); s.src = src; s.onload = y; s.onerror = () => n(Error('load')); document.head.append(s); });
+const nap = ms => new Promise(r => setTimeout(r, ms));
+function bar(msg, pct){ $('mkMsg').textContent = msg; $('mkBar').hidden = pct === undefined; if (pct !== undefined) $('mkBar').value = pct; }
+function panel(on){ $('mk').hidden = !on; $('ctl').hidden = on; }
+async function encode(){
+  if (!self.VideoEncoder || !self.VideoFrame) throw Error('unsupported');
+  let cfg = null;
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42001f']) { const c = {codec, width: W, height: H, bitrate: 9e6, framerate: VFPS, avc: {format: 'avc'}}; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { cfg = c; break; } } catch (e) {} }
+  if (!cfg) throw Error('unsupported');
+  if (!self.Mp4Muxer) await script('recap-mp4.js');
+  const mux = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: 'avc', width: W, height: H, frameRate: VFPS}, fastStart: 'in-memory'});
+  let bad = null; const enc = new VideoEncoder({output: (c, m) => mux.addVideoChunk(c, m), error: e => { bad = e; }});
+  enc.configure(cfg);
+  const n = round(T.dur * VFPS);
+  try {
+    for (let i = 0; i < n; i++) {
+      if (stop) throw Error('stop'); if (bad) throw bad;
+      render(i / VFPS);
+      const f = new VideoFrame(cv, {timestamp: round(i * 1e6 / VFPS), duration: round(1e6 / VFPS)}); enc.encode(f, {keyFrame: i % 60 === 0}); f.close();
+      if (i % 6 === 0) { bar(`製作影片中 ${floor(i / n * 100)}%，請不要關閉或切換畫面`, i / n * 100); await nap(0); }
+      while (enc.encodeQueueSize > 6 && !bad && !stop) await nap(4);
+    }
+    await enc.flush(); if (bad) throw bad;
+  } finally { if (enc.state !== 'closed') enc.close(); }
+  mux.finalize();
+  return new File([mux.target.buffer], `${T.year}飛行回顧.mp4`, {type: 'video/mp4'});
+}
+function saveFile(f){ const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4); }
+const canShare = f => { try { return touch && !!navigator.canShare && navigator.canShare({files: [f]}); } catch (e) { return false; } };
+function ready(){
+  panel(true); $('mkStop').textContent = '返回'; $('mkSave').hidden = false;
+  bar(canShare(clip) ? '影片做好了。按「儲存影片」，再選「儲存影片」存到相簿。' : '影片做好了。沒有自動下載的話，按「儲存影片」。');
+}
+async function make(){
+  toggle(false);
+  if (clip && clipOf === T) { ready(); return; }
+  if (/ Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent)) { panel(true); $('mkSave').hidden = true; $('mkStop').textContent = '返回'; bar('這個 App 內建的瀏覽器不能存影片。請從選單改用 Safari 或 Chrome 打開，再按一次。'); return; }
+  const back = time; stop = false; making = true; panel(true); $('mkSave').hidden = true; $('mkStop').textContent = '取消'; bar('準備製作影片', 0); size();
+  let lock = null, err = null; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  try { clip = await encode(); clipOf = T; } catch (e) { err = e; }
+  making = false; time = back; size(); render(time); if (lock) lock.release().catch(() => 0);
+  if (!err) { ready(); if (!canShare(clip)) saveFile(clip); return; }
+  if (stop) { panel(false); return; }
+  console.warn(err); $('mkStop').textContent = '返回';
+  bar(err.message === 'unsupported' ? '這個瀏覽器不能製作影片。請更新系統，或改用電腦版 Chrome。' : '影片製作中斷了。請按返回，再試一次。');
+}
+$('dl').onclick = make;
+$('mkStop').onclick = () => { if (making) stop = true; else panel(false); };
+$('mkSave').onclick = async () => { if (!canShare(clip)) return saveFile(clip); try { await navigator.share({files: [clip]}); } catch (e) { if (e.name !== 'AbortError') saveFile(clip); } };
+
 const say = (m, link) => { $('msg').innerHTML = m + (link ? `<br><a href="./${location.hash}">打開班表</a>` : ''); };
 (async () => {
   let c = null, key = '';
@@ -335,7 +397,7 @@ const say = (m, link) => { $('msg').innerHTML = m + (link ? `<br><a href="./${lo
   if (ys.length > 1) { $('year').hidden = false; $('year').innerHTML = ys.map(y => `<option${y === y0 ? ' selected' : ''}>${y}</option>`).join(''); $('year').onchange = e => { use(all, e.target.value); toggle(true); }; }
   if (film) { document.body.classList.add('film'); size(); window.__film = {dur: T.dur, frame: t => { render(t); return cv.toDataURL('image/jpeg', .93); }}; return; }
   addEventListener('resize', size); size();
-  $('play').onclick = () => toggle(); cv.onclick = () => toggle(); $('seek').oninput = e => { playing = false; time = e.target.value / 1000 * T.dur; render(time); label(); };
+  $('play').onclick = () => toggle(); cv.onclick = () => { if (!making && !$('ctl').hidden) toggle(); }; $('seek').oninput = e => { playing = false; time = e.target.value / 1000 * T.dur; render(time); label(); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { time = T.dur; render(time); $('seek').value = 1000; label(); } else toggle(true);
 })();
 </script>
