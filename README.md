@@ -6,3 +6,4 @@
 - 要用帶金鑰的完整連結（網址最後有 `#k=…`）才讀得到資料。
 - 天氣圖示：[Meteocons](https://github.com/basmilius/weather-icons) © Bas Milius，MIT 授權。
 - 天氣資料：Open-Meteo；航班動態：交通部 TDX；地圖：Natural Earth。
+- 飛行回顧（`recap.html`）：地球影像 NASA Blue Marble；國旗 [flag-icons](https://github.com/lipis/flag-icons)，MIT 授權；國界 Natural Earth。

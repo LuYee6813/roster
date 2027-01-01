@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#150e1a">
+<title>飛行回顧</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#150e1a;color:#f3ecf5;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column;align-items:center;height:100dvh;overflow:hidden}
+.stage{flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
+canvas{display:block;width:min(100cqw,calc(100cqh*9/16));height:auto;aspect-ratio:9/16;cursor:pointer}
+.ctl{flex:none;width:100%;max-width:620px;display:flex;align-items:center;gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.ctl button,.ctl a,.ctl select{min-height:44px;min-width:44px;border:1.5px solid #4a3d52;border-radius:22px;background:#2a1d30;color:#f3ecf5;font:700 14px/1 inherit;font-family:inherit;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;cursor:pointer}
+.ctl .go{background:#ff6b9a;border-color:#ff6b9a;color:#1f1424;min-width:76px}
+.ctl input{flex:1;min-width:0;height:44px;accent-color:#ff6b9a}
+.ctl :focus-visible,canvas:focus-visible{outline:3px solid #7ab0ff;outline-offset:2px}
+.msg{max-width:22em;padding:24px;text-align:center;font-size:17px;line-height:1.7}
+.msg a{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:0 22px;border-radius:24px;background:#ff6b9a;color:#1f1424;font-weight:700;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.film .ctl{display:none}
+</style>
+</head>
+<body>
+<h1 class="sr">飛行回顧</h1>
+<div class="stage"><canvas id="c" role="img" aria-label="飛行回顧動畫" hidden></canvas><p class="msg" id="msg">載入中…</p></div>
+<div class="ctl" id="ctl" hidden>
+  <a href="./" id="back">班表</a>
+  <button class="go" id="play">暫停</button>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放位置">
+  <select id="year" aria-label="年份" hidden></select>
+</div>
+<p class="sr" id="sum"></p>
+<script>
+const AP={TPE:[121.23,25.08],TSA:[121.55,25.07],KHH:[120.35,22.58],RMQ:[120.62,24.26],HKG:[113.92,22.31],MFM:[113.59,22.15],SGN:[106.65,10.82],HAN:[105.81,21.22],DAD:[108.2,16.04],PNH:[104.84,11.55],HND:[139.78,35.55],NRT:[140.39,35.77],KIX:[135.24,34.43],NGO:[136.81,34.86],FUK:[130.45,33.59],KMJ:[130.86,32.84],KOJ:[130.72,31.8],OKA:[127.65,26.2],ISG:[124.25,24.4],HIJ:[132.92,34.44],OKJ:[133.86,34.76],TAK:[134.02,34.21],MYJ:[132.7,33.83],UKB:[135.22,34.63],KKJ:[131.03,33.85],TOY:[137.19,36.65],KMQ:[136.41,36.39],SDJ:[140.92,38.14],CTS:[141.69,42.78],HKD:[140.82,41.77],ICN:[126.44,37.46],GMP:[126.8,37.56],PUS:[128.94,35.18],CJU:[126.49,33.51],PEK:[116.58,40.08],PKX:[116.41,39.51],PVG:[121.81,31.14],SHA:[121.34,31.2],CAN:[113.3,23.39],SZX:[113.81,22.64],XMN:[118.13,24.54],CTU:[103.95,30.58],TFU:[104.44,30.32],CKG:[106.64,29.72],HGH:[120.43,30.23],NKG:[118.86,31.74],WUH:[114.21,30.78],XIY:[108.75,34.45],SIN:[103.99,1.36],KUL:[101.71,2.75],PEN:[100.28,5.3],BKK:[100.75,13.69],CNX:[98.96,18.77],HKT:[98.32,8.11],MNL:[121.02,14.51],CEB:[123.98,10.31],CRK:[120.56,15.19],CGK:[106.66,-6.13],DPS:[115.17,-8.75],SUB:[112.79,-7.38],RGN:[96.13,16.91],DEL:[77.1,28.56],GUM:[144.8,13.48],ROR:[134.54,7.37],SPN:[145.73,15.12],SYD:[151.18,-33.95],MEL:[144.84,-37.67],BNE:[153.12,-27.38],PER:[115.97,-31.94],AKL:[174.79,-37.01],LAX:[-118.41,33.94],ONT:[-117.6,34.06],SFO:[-122.38,37.62],SEA:[-122.31,47.45],JFK:[-73.78,40.64],PHX:[-112.01,33.43],HNL:[-157.92,21.32],YVR:[-123.18,49.19],YYZ:[-79.63,43.68],ORD:[-87.9,41.98],IAH:[-95.34,29.99],DFW:[-97.04,32.9],ANC:[-149.99,61.17],FRA:[8.56,50.04],VIE:[16.57,48.11],PRG:[14.26,50.1],AMS:[4.76,52.31],LHR:[-0.45,51.47],FCO:[12.25,41.8],MXP:[8.72,45.63],MUC:[11.79,48.35],ZRH:[8.55,47.46],CDG:[2.55,49.01]};
+const CITY={HKG:'香港',MFM:'澳門',SGN:'新山（胡志明）',HAN:'河內',DAD:'峴港',PNH:'金邊',HND:'羽田',NRT:'成田',KIX:'關西（大阪）',NGO:'名古屋',FUK:'福岡',KMJ:'熊本',KOJ:'鹿兒島',OKA:'沖繩',ISG:'石垣',HIJ:'廣島',OKJ:'岡山',TAK:'高松',MYJ:'松山（愛媛）',UKB:'神戶',KKJ:'北九州',TOY:'富山',KMQ:'小松',SDJ:'仙台',CTS:'札幌',HKD:'函館',ICN:'仁川（首爾）',GMP:'金浦（首爾）',PUS:'釜山',CJU:'濟州',PEK:'北京',PKX:'北京大興',PVG:'浦東（上海）',SHA:'虹橋（上海）',CAN:'廣州',SZX:'深圳',XMN:'廈門',CTU:'成都',TFU:'成都天府',CKG:'重慶',HGH:'杭州',NKG:'南京',WUH:'武漢',XIY:'西安',SIN:'新加坡',KUL:'吉隆坡',PEN:'檳城',BKK:'曼谷',CNX:'清邁',HKT:'普吉島',MNL:'馬尼拉',CEB:'宿霧',CRK:'克拉克',CGK:'雅加達',DPS:'峇里島',SUB:'泗水',RGN:'仰光',DEL:'德里',GUM:'關島',ROR:'帛琉',SPN:'塞班',SYD:'雪梨',MEL:'墨爾本',BNE:'布里斯本',PER:'伯斯',AKL:'奧克蘭',LAX:'洛杉磯',ONT:'安大略（洛杉磯）',SFO:'舊金山',SEA:'西雅圖',JFK:'紐約',PHX:'鳳凰城',HNL:'檀香山',YVR:'溫哥華',YYZ:'多倫多',ORD:'芝加哥',IAH:'休士頓',DFW:'達拉斯',ANC:'安克拉治',FRA:'法蘭克福',VIE:'維也納',PRG:'布拉格',AMS:'阿姆斯特丹',LHR:'倫敦',FCO:'羅馬',MXP:'米蘭',MUC:'慕尼黑',ZRH:'蘇黎世',CDG:'巴黎',KHH:'高雄',RMQ:'台中',TPE:'桃園',TSA:'松山'};
+const FL=['hk', 'mo', 'vn', 'kh', 'jp', 'kr', 'cn', 'sg', 'my', 'th', 'ph', 'id', 'mm', 'in', 'gu', 'pw', 'mp', 'au', 'nz', 'us', 'ca', 'de', 'at', 'cz', 'nl', 'gb', 'it', 'ch', 'fr', 'tw'];
+/* airport -> country, and the names to show */
+const CC = {};
+Object.entries({hk:'HKG',mo:'MFM',vn:'SGN HAN DAD',kh:'PNH',jp:'HND NRT KIX NGO FUK KMJ KOJ OKA ISG HIJ OKJ TAK MYJ UKB KKJ TOY KMQ SDJ CTS HKD',kr:'ICN GMP PUS CJU',cn:'PEK PKX PVG SHA CAN SZX XMN CTU TFU CKG HGH NKG WUH XIY',sg:'SIN',my:'KUL PEN',th:'BKK CNX HKT',ph:'MNL CEB CRK',id:'CGK DPS SUB',mm:'RGN',in:'DEL',gu:'GUM',pw:'ROR',mp:'SPN',au:'SYD MEL BNE PER',nz:'AKL',us:'LAX ONT SFO SEA JFK PHX HNL ORD IAH DFW ANC',ca:'YVR YYZ',de:'FRA MUC',at:'VIE',cz:'PRG',nl:'AMS',gb:'LHR',it:'FCO MXP',ch:'ZRH',fr:'CDG'}).forEach(([k, v]) => v.split(' ').forEach(a => CC[a] = k));
+const EN = {HKG:'Hong Kong',MFM:'Macau',SGN:'Ho Chi Minh City',HAN:'Hanoi',DAD:'Da Nang',PNH:'Phnom Penh',HND:'Tokyo Haneda',NRT:'Tokyo Narita',KIX:'Osaka',NGO:'Nagoya',FUK:'Fukuoka',KMJ:'Kumamoto',KOJ:'Kagoshima',OKA:'Okinawa',ISG:'Ishigaki',HIJ:'Hiroshima',OKJ:'Okayama',TAK:'Takamatsu',MYJ:'Matsuyama',UKB:'Kobe',KKJ:'Kitakyushu',TOY:'Toyama',KMQ:'Komatsu',SDJ:'Sendai',CTS:'Sapporo',HKD:'Hakodate',ICN:'Seoul',GMP:'Seoul',PUS:'Busan',CJU:'Jeju',PEK:'Beijing',PKX:'Beijing',PVG:'Shanghai',SHA:'Shanghai',CAN:'Guangzhou',SZX:'Shenzhen',XMN:'Xiamen',CTU:'Chengdu',TFU:'Chengdu',CKG:'Chongqing',HGH:'Hangzhou',NKG:'Nanjing',WUH:'Wuhan',XIY:"Xi'an",SIN:'Singapore',KUL:'Kuala Lumpur',PEN:'Penang',BKK:'Bangkok',CNX:'Chiang Mai',HKT:'Phuket',MNL:'Manila',CEB:'Cebu',CRK:'Clark',CGK:'Jakarta',DPS:'Bali',SUB:'Surabaya',RGN:'Yangon',DEL:'Delhi',GUM:'Guam',ROR:'Palau',SPN:'Saipan',SYD:'Sydney',MEL:'Melbourne',BNE:'Brisbane',PER:'Perth',AKL:'Auckland',LAX:'Los Angeles',ONT:'Ontario, California',SFO:'San Francisco',SEA:'Seattle',JFK:'New York',PHX:'Phoenix',HNL:'Honolulu',YVR:'Vancouver',YYZ:'Toronto',ORD:'Chicago',IAH:'Houston',DFW:'Dallas',ANC:'Anchorage',FRA:'Frankfurt',VIE:'Vienna',PRG:'Prague',AMS:'Amsterdam',LHR:'London',FCO:'Rome',MXP:'Milan',MUC:'Munich',ZRH:'Zurich',CDG:'Paris'};
+const ZH = {HND:'東京羽田',NRT:'東京成田',ONT:'安大略（加州）',SGN:'胡志明市'};
+const zh = c => { if (ZH[c]) return ZH[c]; const n = CITY[c] || c, m = /（(.+)）/.exec(n); return m ? m[1] : n; };
+const GROUP = {hk:1,mo:1,cn:1,jp:0,kr:0,vn:2,kh:2,sg:2,my:2,th:2,ph:2,id:2,mm:2,in:2};
+const HUE = [[255,107,154],[255,196,92],[104,224,178],[122,176,255]];
+const hueOf = c => HUE[GROUP[CC[c]] ?? 3];
+const BASE = new Set(['TPE','TSA','KHH','RMQ']);
+
+/* ---------- vectors ---------- */
+const {PI, sin, cos, sqrt, min, max, abs, acos, exp, round, floor} = Math;
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const mul = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const norm = a => mul(a, 1 / sqrt(dot(a, a)));
+const ll = (lon, lat) => { const a = lon*PI/180, b = lat*PI/180; return [cos(b)*cos(a), cos(b)*sin(a), sin(b)]; };
+const clamp = (x, a = 0, b = 1) => min(b, max(a, x));
+const ease = x => { x = clamp(x); return x*x*(3 - 2*x); };
+const POS = Object.fromEntries(Object.entries(AP).map(([k, v]) => [k, ll(v[0], v[1])]));
+const R_KM = 6371.0088, LAP = 40075;
+
+/* ---------- roster -> legs flown so far ---------- */
+const nowTPE = () => new Date(Date.now() + 288e5).toISOString().replace(/[-:]/g, '').slice(0, 13);
+function legsFrom(ev){
+  const now = nowTPE(), L = [];
+  for (const e of ev) for (const l of e[3] || []) if (POS[l.from] && POS[l.to] && !(BASE.has(l.from) && BASE.has(l.to)) && l.arr <= now) L.push({a: l.from, b: l.to, t: l.dep, arr: l.arr});
+  L.sort((x, y) => x.t < y.t ? -1 : 1);
+  const out = [];
+  L.forEach((l, i) => {
+    out.push(l);
+    const nx = L[i+1];
+    /* the calendar sometimes lacks the flight home: she left Taiwan again, so she did fly back */
+    if (!BASE.has(l.b) && nx && BASE.has(nx.a)) out.push({a: l.b, b: nx.a, t: l.arr, arr: l.arr, guess: true});
+  });
+  return out;
+}
+
+/* ---------- timeline for one year ---------- */
+const INTRO = 2.8, OUTRO = 6.2, FPS = 60;
+let T = null;
+function build(all, year){
+  const legs = all.filter(l => l.t.slice(0, 4) === year).map(l => ({...l})), seen = {};
+  let t = INTRO, km = 0;
+  const visits = {}, cities = {};
+  let trip = null;
+  legs.forEach((l, i) => {
+    const A = POS[l.a], B = POS[l.b], ang = acos(clamp(dot(A, B), -1, 1)), key = [l.a, l.b].sort().join();
+    const k = seen[key] = (seen[key] || 0) + 1;
+    l.ang = ang; l.km = ang * R_KM; l.dur = .17 + .3 * ang ** .8 + (i < 2 ? .6 : i < 4 ? .25 : 0);
+    l.t0 = t; l.t1 = t + l.dur; t = l.t1 + .03; l.km0 = km; km += l.km;
+    const side = norm(cross(A, B)), n = max(10, round(ang * 48));
+    const hgt = ang * (.13 + .035 * ((k - 1) % 6)), lat = ang * .035 * (floor(k / 2));
+    l.pts = [];
+    for (let j = 0; j <= n; j++) {
+      const s = j / n, p = add(mul(A, sin((1-s)*ang) / sin(ang)), mul(B, sin(s*ang) / sin(ang))), bow = 4*s*(1-s);
+      l.pts.push(mul(norm(add(p, mul(side, lat * bow))), 1.001 + hgt * bow));
+    }
+    const away = BASE.has(l.b) ? l.a : l.b;
+    l.away = away; l.rgb = hueOf(away);
+    if (!BASE.has(l.b)) { trip = l; const c = CC[l.b]; (visits[c] = visits[c] || []).push(l.t1); (cities[l.b] = cities[l.b] || []).push(l.t1); }
+    l.trip = trip || l;
+  });
+  const end = t + .25, dur = end + OUTRO;
+  const posAt = (l, s) => { const x = s * (l.pts.length - 1), i = min(l.pts.length - 2, floor(x)), f = x - i; return add(mul(l.pts[i], 1 - f), mul(l.pts[i+1], f)); };
+  const legAt = tt => { let a = 0, b = legs.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (legs[m].t0 <= tt) a = m; else b = m - 1; } return a; };
+  /* camera path: raw target and distance, then a gaussian blur so short hops do not shake the view */
+  const N = round(dur * FPS) + 1, raw = [], rd = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const tt = i / FPS;
+    if (tt < INTRO * .45) { raw.push(ll(128, 18)); rd[i] = 2.5; }
+    else if (tt > end - .1) { const u = tt - end; raw.push(ll(178 - 8.5 * u, 24)); rd[i] = 3.0; }
+    else {
+      const l = legs[legAt(tt)], s = ease((tt - l.t0) / l.dur), p = norm(posAt(l, s));
+      raw.push(norm([p[0], p[1], clamp(p[2], -.62, .66)])); rd[i] = clamp(.36 + 1.02 * l.ang, .5, 1.9);
+    }
+  }
+  const blur = (get, sig) => { const r = round(sig * 3 * FPS), w = []; for (let j = -r; j <= r; j++) w.push(exp(-j*j / (2 * (sig*FPS) ** 2)));
+    return i => { let s = null, W = 0; for (let j = -r; j <= r; j++) { const q = clamp(i + j, 0, N - 1), v = get(q), k = w[j + r]; s = s === null ? (Array.isArray(v) ? mul(v, k) : v*k) : Array.isArray(v) ? add(s, mul(v, k)) : s + v*k; W += k; } return Array.isArray(s) ? norm(s) : s / W; }; };
+  const bt = blur(i => raw[i], .42), bd = blur(i => rd[i], .55);
+  const cam = []; for (let i = 0; i < N; i++) cam.push({p: bt(i), d: bd(i)});
+  const order = Object.keys(visits), rowY = {};
+  const first = legs[0].t, last = legs[legs.length - 1].t, m0 = +first.slice(4, 6), m1 = +last.slice(4, 6);
+  const span = m0 === 1 && m1 === 12 ? `${year}` : m0 === 7 && m1 === 12 ? `${year} 下半年` : m0 === m1 ? `${year} 年 ${m0} 月` : `${year} 年 ${m0} 到 ${m1} 月`;
+  const far = legs.reduce((a, b) => b.km > a.km ? b : a);
+  const fav = Object.entries(cities).sort((a, b) => b[1].length - a[1].length)[0];
+  return {year, span, legs, km, visits, cities, order, end, dur, cam, legAt, posAt, far, fav, nC: order.length, nCity: new Set(Object.keys(cities).map(c => EN[c].replace(/^Tokyo .*/, 'Tokyo'))).size, rank: new Map(order.map((c, i) => [c, i]))};
+}
+
+/* ---------- globe (WebGL) ---------- */
+const W = 1080, H = 1920, F = 2.35;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const gc = document.createElement('canvas'), gl = gc.getContext('webgl2', {antialias: true, alpha: false, preserveDrawingBuffer: true});
+const VS = `#version 300 es
+in vec2 q; void main(){ gl_Position = vec4(q, 0., 1.); }`;
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D tex; uniform vec3 cam, rt, up, fw; uniform vec2 res, off; uniform float f;
+out vec4 o;
+float h(vec3 p){ p = fract(p * vec3(127.1, 311.7, 74.7)); p += dot(p, p.yzx + 19.19); return fract((p.x + p.y) * p.z); }
+void main(){
+  vec2 s = (gl_FragCoord.xy - res * .5) / (res.x * .5) - off;
+  vec3 d = normalize(fw * f + rt * s.x + up * s.y);
+  float b = dot(cam, d), c = dot(cam, cam) - 1., disc = b*b - c;
+  vec3 near = cam - d * b; float R = length(near);
+  vec3 sky = mix(vec3(.060, .038, .078), vec3(.115, .070, .150), clamp(gl_FragCoord.y / res.y, 0., 1.));
+  vec3 cell = floor(d * 130.); float st = h(cell);
+  vec3 fp = fract(d * 130.) - .5;
+  sky += step(.9955, st) * smoothstep(.34, .0, length(fp)) * (.35 + .65 * fract(st * 913.));
+  vec3 rim = vec3(.48, .55, 1.);
+  float a = exp(-max(R - 1., 0.) * 16.);
+  vec3 col = sky + step(0., -b) * (rim * a * .62 + vec3(1., .42, .62) * exp(-max(R - 1., 0.) * 5.) * .10);
+  if (disc > 0. && b < 0.) {
+    float t = -b - sqrt(disc); vec3 n = cam + d * t; float mu = max(dot(n, -d), .02);
+    vec2 uv = vec2(atan(n.y, n.x) / 6.2831853 + .5, .5 - asin(clamp(n.z, -1., 1.)) / 3.14159265);
+    float fp2 = t / (f * res.x * .5) / sqrt(mu);
+    vec3 e = textureLod(tex, uv, log2(max(fp2 * 652., 1.))).rgb;
+    float sea = smoothstep(.02, .10, e.b - max(e.r, e.g * .92));
+    float l = dot(e, vec3(.3, .59, .11));
+    vec3 land = pow(mix(vec3(l), e, .92), vec3(.86)) * vec3(1.02, .95, .97);
+    vec3 deep = mix(vec3(.085, .105, .255), vec3(.16, .25, .47), smoothstep(.03, .22, l));
+    vec3 k = mix(land, deep, sea);
+    vec3 sun = normalize(-fw * .9 + up * .55 - rt * .45);
+    k *= .42 + .78 * clamp(dot(n, sun), 0., 1.);
+    float fr = pow(1. - mu, 3.2);
+    k += rim * fr * .62;
+    float edge = clamp((1. - R) * f * res.x * .5 / length(cam), 0., 1.);
+    col = mix(col, k, edge);
+  }
+  col += (h(vec3(gl_FragCoord.xy, 1.)) - .5) / 200.;
+  o = vec4(col, 1.);
+}`;
+const LV = `#version 300 es
+in vec2 p; uniform vec3 cam, rt, up, fw; uniform vec2 off; uniform float f, asp; out float v;
+void main(){ float a = p.x * 3.14159265 / 32400., b = p.y * 3.14159265 / 32400.; vec3 n = vec3(cos(b)*cos(a), cos(b)*sin(a), sin(b));
+  vec3 q = n - cam; float z = dot(q, fw); v = dot(n, cam) - 1.;
+  gl_Position = vec4((dot(q, rt) * f / z + off.x) * z, (dot(q, up) * f / z + off.y) * z * asp, 0., z); }`;
+const LF = `#version 300 es
+precision highp float; in float v; uniform float al; out vec4 o; void main(){ if (v < 0.) discard; o = vec4(1., .93, .97, 1.) * al * smoothstep(0., .25, v); }`;
+let P1, P2, vq, vl, nIdx, ok = false;
+function prog(a, b){ const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, a === VS ? 'q' : 'p'); gl.linkProgram(p); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); } return {p, u}; }
+function initGL(img, lines){
+  P1 = prog(VS, FS); P2 = prog(LV, LF);
+  vq = gl.createVertexArray(); gl.bindVertexArray(vq); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const idx = [], n = lines.length / 2; for (let i = 0; i + 1 < n; i++) if (lines[2*i] !== 32767 && lines[2*i+2] !== 32767) idx.push(i, i + 1);
+  nIdx = idx.length; vl = gl.createVertexArray(); gl.bindVertexArray(vl); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, lines, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.SHORT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  ok = true;
+}
+function camera(t){
+  const C = T.cam, x = clamp(t * FPS, 0, C.length - 1.001), i = floor(x), f = x - i, a = C[i], b = C[i+1];
+  const n = norm(add(mul(a.p, 1 - f), mul(b.p, f))), d = a.d * (1 - f) + b.d * f;
+  const east = norm(cross([0, 0, 1], n)), north = cross(n, east);
+  const pitch = .62 * (1 - ease((d - .7) / 1.5));
+  const cam = add(n, add(mul(n, d * cos(pitch)), mul(north, -d * sin(pitch))));
+  const fw = norm(add(n, mul(cam, -1))), rt = norm(cross(fw, [0, 0, 1])), up = cross(rt, fw);
+  const out = ease((t - T.end + .2) / 1.8), oy = .06 + .38 * out + .08 * (1 - ease(t / INTRO));
+  return {cam, fw, rt, up, oy, ox: .13 * out};
+}
+function drawGlobe(c){
+  const w = gc.width, h = gc.height; gl.viewport(0, 0, w, h);
+  const set = P => { gl.useProgram(P.p); for (const k of ['cam', 'rt', 'up', 'fw']) gl.uniform3fv(P.u[k], c[k]); gl.uniform2f(P.u.off, c.ox, c.oy); gl.uniform1f(P.u.f, F); };
+  gl.disable(gl.BLEND); set(P1); gl.uniform2f(P1.u.res, w, h); gl.bindVertexArray(vq); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); set(P2); gl.uniform1f(P2.u.asp, w / h); gl.uniform1f(P2.u.al, .17); gl.bindVertexArray(vl); gl.drawElements(gl.LINES, nIdx, gl.UNSIGNED_INT, 0);
+}
+
+/* ---------- overlay ---------- */
+const FIG = '"Barlow Condensed","Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif', TXT = '"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const flags = new Image();
+let C = null;
+function proj(p){ const q = [p[0]-C.cam[0], p[1]-C.cam[1], p[2]-C.cam[2]], z = dot(q, C.fw); return [W/2 + (dot(q, C.rt) * F / z + C.ox) * W/2, H/2 - (dot(q, C.up) * F / z + C.oy) * W/2, z]; }
+function seen(p){ const d = [p[0]-C.cam[0], p[1]-C.cam[1], p[2]-C.cam[2]], L = sqrt(dot(d, d)), u = mul(d, 1/L), b = dot(C.cam, u), D = b*b - dot(C.cam, C.cam) + 1; return D <= 0 || b >= 0 || -b - sqrt(D) > L - .004; }
+function text(s, x, y, font, fill, al = 'left', a = 1){ g.font = font; g.textAlign = al; g.globalAlpha = a; g.fillStyle = fill; g.fillText(s, x, y); g.globalAlpha = 1; }
+function shade(on){ g.shadowColor = on ? 'rgba(15,8,20,.85)' : 'transparent'; g.shadowBlur = on ? 14 * S : 0; }
+function flag(c, x, y, w){ const i = FL.indexOf(c), h = w * .75; g.save(); g.beginPath(); g.roundRect(x, y, w, h, w * .1); g.clip(); g.drawImage(flags, i * 96 + 1, 1, 94, 70, x, y, w, h); g.restore(); }
+function arc(pts, upto, rgb, a, w){
+  g.beginPath(); let pen = false; const n = pts.length - 1, e = upto * n;
+  for (let j = 0; j <= n; j++) {
+    let p = pts[j]; if (j > e) { if (j - 1 >= e) break; const f = e - j + 1; p = add(mul(pts[j-1], 1 - f), mul(pts[j], f)); }
+    if (!seen(p)) { pen = false; continue; }
+    const s = proj(p); pen ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); pen = true;
+  }
+  const c = rgb.join();
+  g.strokeStyle = `rgba(${c},${a * .22})`; g.lineWidth = w * 3.6; g.stroke();
+  g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = w; g.stroke();
+}
+function plane(l, s){
+  const a = T.posAt(l, max(0, s - .03)), b = T.posAt(l, min(1, s + .03)), p = T.posAt(l, s); if (!seen(p)) return;
+  const A = proj(a), B = proj(b), q = proj(p), k = clamp(.8 / q[2], .6, 1.15);
+  g.save(); g.translate(q[0], q[1]); g.rotate(Math.atan2(B[1]-A[1], B[0]-A[0])); g.scale(k, k);
+  g.shadowColor = 'rgba(15,8,20,.6)'; g.shadowBlur = 16 * S; g.fillStyle = '#fff'; g.beginPath();
+  g.moveTo(40, 0); g.bezierCurveTo(38, -5, 30, -6, 20, -6); g.lineTo(10, -6); g.lineTo(-12, -38); g.lineTo(-20, -38); g.lineTo(-8, -6); g.lineTo(-26, -5); g.lineTo(-34, -15); g.lineTo(-40, -15); g.lineTo(-35, 0);
+  g.lineTo(-40, 15); g.lineTo(-34, 15); g.lineTo(-26, 5); g.lineTo(-8, 6); g.lineTo(-20, 38); g.lineTo(-12, 38); g.lineTo(10, 6); g.lineTo(20, 6); g.bezierCurveTo(30, 6, 38, 5, 40, 0); g.fill(); g.restore();
+}
+function pin(c, a, label, pl){
+  const p = mul(POS[c], 1.001); if (!seen(p)) return; const s = proj(p), la = pl ? a * ease((Math.hypot(pl[0] - s[0] - 40, pl[1] - s[1]) - 70) / 50) : a;
+  g.globalAlpha = a; g.fillStyle = '#fff'; g.beginPath(); g.arc(s[0], s[1], label ? 8 : 5, 0, 7); g.fill();
+  if (label && (time_ < INTRO - .3 || s[1] < 1310 || s[1] > 1540)) { shade(1); text(zh(c), s[0] + 16, s[1] + 11, `700 30px ${TXT}`, '#fff', 'left', la); shade(0); } g.globalAlpha = 1;
+}
+const nf = n => round(n).toLocaleString('en-US');
+/* rank of a country at time t (most visits first, then first seen), eased so rows slide when they swap */
+function rows(t){
+  const n = c => T.visits[c].filter(x => x <= t).length;
+  const rk = tt => { const m = c => T.visits[c].filter(x => x <= tt).length; return T.order.filter(c => m(c)).sort((a, b) => m(b) - m(a) || T.rank.get(a) - T.rank.get(b)); };
+  const S0 = 7, acc = {}, cnt = {};
+  for (let i = 0; i < S0; i++) rk(t - i * .045).forEach((c, k) => { acc[c] = (acc[c] || 0) + k; cnt[c] = (cnt[c] || 0) + 1; });
+  return rk(t).map(c => ({c, n: n(c), y: acc[c] / cnt[c], a: cnt[c] / S0, hot: clamp(1 - (t - Math.max(...T.visits[c].filter(x => x <= t))) / .5)}));
+}
+let S = 1;
+let time_ = 0;
+function render(t){
+  time_ = t; C = camera(t); drawGlobe(C);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.drawImage(gc, 0, 0, cv.width, cv.height);
+  S = cv.width / W; g.setTransform(S, 0, 0, S, 0, 0); g.lineCap = g.lineJoin = 'round';
+  const L = T.legs, fly = t >= INTRO - .01, i = T.legAt(t), cur = L[i], done = t >= T.end - .25, outro = ease((t - T.end) / .7), intro = 1 - ease((t - INTRO + .55) / .5);
+  if (fly) {
+    g.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < i; j++) { const l = L[j], age = t - l.t1; arc(l.pts, 1, l.rgb, .42 + .5 * clamp(1 - age / 1.2) + .12 * outro, 3.2); }
+    const s = ease((t - cur.t0) / cur.dur); arc(cur.pts, s, cur.rgb, .98, 5);
+    g.globalCompositeOperation = 'source-over';
+    for (const c in T.cities) if (T.cities[c][0] <= t && c !== cur.trip.b) pin(c, .8, false);
+    const pl = done ? null : proj(T.posAt(cur, s)); pin('TPE', 1, !done, pl); if (!done) { pin(cur.trip.b, 1, true, pl); plane(cur, s); }
+  } else pin('TPE', 1, true);
+
+  /* left: countries; right: date and distance. Both stay clear of the Reels buttons and caption */
+  const hud = ease((t - INTRO + .3) / .4);
+  if (hud > 0) {
+    shade(1);
+    for (const r of rows(t)) { const y = 262 + r.y * 55, a = hud * r.a; g.globalAlpha = a; flag(r.c, 56, y, 50); g.globalAlpha = 1;
+      const c = HUE[GROUP[r.c] ?? 3]; text(`×${r.n}`, 122, y + 35, `700 ${40 + 8 * r.hot}px ${FIG}`, r.hot > .05 ? `rgb(${c})` : '#fff', 'left', a); }
+    const s = ease((t - cur.t0) / cur.dur), km = cur.km0 + cur.km * s, a = hud * (1 - outro);
+    text(`${cur.t.slice(0, 4)}.${cur.t.slice(4, 6)}`, 1024, 300, `700 62px ${FIG}`, '#fff', 'right', a);
+    text(`${nf(km)} km`, 1024, 356, `600 46px ${FIG}`, '#ff8fb3', 'right', a);
+    text(`第 ${i + 1} 段，共 ${L.length} 段`, 1024, 400, `500 27px ${TXT}`, 'rgba(255,255,255,.8)', 'right', a);
+    if (!done) {
+      const d = cur.trip, n = zh(d.b), q = ease((t - d.t0) / .16); g.font = `900 78px ${TXT}`; const w = g.measureText(n).width;
+      const x = W/2 - (w + 96) / 2; g.globalAlpha = a * q; flag(CC[d.b], x, 1388, 76); g.globalAlpha = 1;
+      text(n, x + 96, 1444, `900 78px ${TXT}`, '#fff', 'left', a * q);
+      text(`${+d.t.slice(4, 6)}/${+d.t.slice(6, 8)}  ${EN[d.b]}`, W/2, 1502, `600 42px ${FIG}`, 'rgba(255,255,255,.86)', 'center', a * q);
+    }
+    shade(0);
+  }
+  if (intro > 0) {
+    const k = x => ease((t - x) / .5) * intro; shade(1);
+    text(T.span, W/2, 1330, `700 54px ${TXT}`, '#ffb3cc', 'center', k(.15));
+    text(`飛了 ${nf(T.km)} 公里`, W/2, 1432, `900 84px ${TXT}`, '#fff', 'center', k(.45));
+    text(`${T.nC} 個國家和地區，繞地球 ${(T.km / LAP).toFixed(1)} 圈`, W/2, 1510, `500 42px ${TXT}`, '#fff', 'center', k(.8));
+    shade(0);
+  }
+  if (outro > 0) {
+    const u = t - T.end, k = x => ease((u - x) / .5), q = 1 - (1 - clamp((u - .2) / 1.5)) ** 4; shade(1);
+    text(`${T.span} 飛行總里程`, W/2, 1108, `700 44px ${TXT}`, '#ffb3cc', 'center', k(.1));
+    g.font = `700 196px ${FIG}`; const num = nf(T.km * q), w = g.measureText(nf(T.km)).width; g.font = `600 64px ${FIG}`; const u2 = g.measureText('km').width;
+    const x = W/2 - (w + 20 + u2) / 2; text(num, x + w, 1276, `700 196px ${FIG}`, '#fff', 'right', k(.1)); text('km', x + w + 20, 1276, `600 64px ${FIG}`, '#fff', 'left', k(.1));
+    text(`約等於繞地球 ${(T.km / LAP).toFixed(1)} 圈`, W/2, 1346, `700 46px ${TXT}`, '#ffc45c', 'center', k(.9));
+    [[L.length, '段航班'], [T.nC, '個國家和地區'], [T.nCity, '座城市']].forEach((z, j) => { const cx = [236, 540, 844][j], a = k(1.3 + j * .15); text(z[0], cx, 1474, `700 92px ${FIG}`, '#fff', 'center', a); text(z[1], cx, 1518, `500 30px ${TXT}`, 'rgba(255,255,255,.82)', 'center', a); });
+    text(`最遠飛到${zh(T.far.away)}，最常去${zh(T.fav[0])}（${T.fav[1].length} 次）`, W/2, 1590, `500 36px ${TXT}`, '#fff', 'center', k(1.9));
+    shade(0);
+  }
+}
+
+/* ---------- player ---------- */
+const $ = id => document.getElementById(id), film = new URLSearchParams(location.search).has('film');
+let time = 0, playing = false, prev = 0;
+function size(){ const w = film ? W : clamp(round(cv.clientWidth * min(2, devicePixelRatio || 1)), 360, W), h = round(w * 16 / 9); if (cv.width !== w) { cv.width = gc.width = w; cv.height = gc.height = h; if (T) render(time); } }
+function label(){ $('play').textContent = playing ? '暫停' : time >= T.dur - .05 ? '重播' : '播放'; }
+function tick(n){ if (!playing) return; time = min(T.dur, time + min(.1, (n - prev) / 1000)); prev = n; render(time); $('seek').value = time / T.dur * 1000; if (time >= T.dur) { playing = false; label(); } else requestAnimationFrame(tick); }
+function toggle(on = !playing){ if (on && time >= T.dur - .05) time = 0; playing = on; label(); if (on) { prev = performance.now(); requestAnimationFrame(tick); } }
+function use(all, y){ T = build(all, y); $('sum').textContent = `${T.span}：飛了 ${nf(T.km)} 公里，約繞地球 ${(T.km / LAP).toFixed(1)} 圈。${T.legs.length} 段航班，${T.nC} 個國家和地區，${T.nCity} 座城市。`; cv.setAttribute('aria-label', $('sum').textContent); time = 0; }
+const say = (m, link) => { $('msg').innerHTML = m + (link ? `<br><a href="./${location.hash}">打開班表</a>` : ''); };
+(async () => {
+  let c = null, key = '';
+  try { const m = /[#&]k=([\w-]+)/.exec(location.hash); key = m ? m[1] : JSON.parse(localStorage.getItem('roster.key2') || '""'); c = JSON.parse(localStorage.getItem('roster.cache3') || 'null'); } catch (e) {}
+  if (!key || !c || c.k !== key || !Array.isArray(c.ev)) return say('這台裝置還沒有班表資料。先打開班表，再回來看回顧。', true);
+  const all = legsFrom(c.ev), count = {}; all.forEach(l => count[l.t.slice(0, 4)] = (count[l.t.slice(0, 4)] || 0) + 1);
+  const ys = Object.keys(count).sort().reverse(); if (!ys.length) return say('班表裡還沒有飛過的航班。', true);
+  if (!gl) return say('這個瀏覽器不支援 3D 顯示，請換一個瀏覽器再試。', true);
+  try {
+    const img = new Image(); img.src = 'recap-earth.jpg'; flags.src = 'recap-flags.png';
+    const [buf] = await Promise.all([fetch('recap-lines.bin').then(r => r.arrayBuffer()), img.decode(), flags.decode(), ...['700 40px "Barlow Condensed"', '600 40px "Barlow Condensed"'].map(f => document.fonts.load(f, '0123')), ...[500, 700, 900].map(w => document.fonts.load(`${w} 40px "Noto Sans TC"`, '年下半飛了公里個國家和地區繞球圈第段共航班座城市最遠到常去次總程約等於桃園').catch(() => 0))]);
+    initGL(img, new Int16Array(buf));
+  } catch (e) { console.error(e); return say('地球載入失敗，請檢查網路後重新整理。', false); }
+  /* in January the new year has few flights, so open on the year that has the most to show */
+  const y0 = ys.find(y => count[y] >= 20) || ys[0];
+  use(all, y0); $('msg').hidden = true; cv.hidden = false; $('ctl').hidden = false; $('back').href = './' + location.hash;
+  if (ys.length > 1) { $('year').hidden = false; $('year').innerHTML = ys.map(y => `<option${y === y0 ? ' selected' : ''}>${y}</option>`).join(''); $('year').onchange = e => { use(all, e.target.value); toggle(true); }; }
+  if (film) { document.body.classList.add('film'); size(); window.__film = {dur: T.dur, frame: t => { render(t); return cv.toDataURL('image/jpeg', .93); }}; return; }
+  addEventListener('resize', size); size();
+  $('play').onclick = () => toggle(); cv.onclick = () => toggle(); $('seek').oninput = e => { playing = false; time = e.target.value / 1000 * T.dur; render(time); label(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { time = T.dur; render(time); $('seek').value = 1000; label(); } else toggle(true);
+})();
+</script>
+</body>
+</html>

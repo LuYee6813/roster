@@ -175,6 +175,7 @@ main{padding:16px 0 48px}
 .mapcard{margin:28px 0 0}
 .map-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin-bottom:10px}
 .map-sub{color:var(--mute);font-size:14px}
+.recap-go{margin-left:auto;align-self:center;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
 .map{position:relative;aspect-ratio:2/1;min-height:200px;border-radius:18px;overflow:hidden;background:var(--sea)}
 .map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .map-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:14px}
@@ -374,7 +375,7 @@ window.addEventListener('unhandledrejection', e => { const s = document.getEleme
     <section class="now" id="now" aria-live="polite" hidden></section>
     <section class="monitor" id="monitor" aria-live="polite" hidden></section>
     <section class="mapcard" aria-labelledby="mapTitle">
-      <div class="map-head"><h2 id="mapTitle">航線地圖</h2><span class="map-sub" id="mapSub"></span></div>
+      <div class="map-head"><h2 id="mapTitle">航線地圖</h2><span class="map-sub" id="mapSub"></span><a class="pill recap-go" href="recap.html">看飛行回顧</a></div>
       <div class="map" id="map"><p class="map-msg">地圖載入中…</p></div>
       <div class="map-foot"><span><span class="lgd"><i></i>這個月的航線</span><span class="lgd"><i class="f"></i>目前或下一趟</span></span><span class="map-note" id="mapNote"></span></div>
       <p class="map-sub">飛機圖示是依表訂起降時間推算的位置，不是即時雷達。</p>
